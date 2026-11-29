@@ -9,9 +9,8 @@ servers:
 
 tags:
   - name: Users
-    description: Everything about the users
-
 paths:
+  # USERS
   /users:
     get:
       summary: Returns a list of all application users.
@@ -27,7 +26,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/UserOut'
+                  $ref: '#/components/schemas/DtoUserOut'
               # 2 examples
               # example 1
               # example 2
@@ -46,7 +45,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UserIn'
+              $ref: '#/components/schemas/DtoUserIn'
             # 2 examples
             # example 1
             # example 2
@@ -58,7 +57,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserOut'
+                $ref: '#/components/schemas/DtoUserOut'
             # 2 examples
             # example 1
             # example 2
@@ -93,7 +92,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserOut'
+                $ref: '#/components/schemas/DtoUserOut'
             # 2 examples
             # example 1
             # example 2
@@ -126,7 +125,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UserIn'
+              $ref: '#/components/schemas/DtoUserIn'
             # 2 examples
             # example 1
             # example 2
@@ -137,7 +136,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserOut'
+                $ref: '#/components/schemas/DtoUserOut'
             # 2 examples
             # example 1
             # example 2
@@ -188,18 +187,1129 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  # EMOTIONS
+  /emotions:
+    get:
+      summary: Returns a list of all application emotions.
+      tags:
+        - Emotions
+
+      responses:
+        # ok
+        '200':
+          description: Emotions retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoEmotionOut'
+              # 2 examples
+              # example 1
+              # example 2
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new emotion
+      tags:
+        - Emotions
+      requestBody:
+        description: Emotion data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoEmotionIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: Emotion created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoEmotionOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /emotions/{emotionId}:
+    get:
+      summary: Get emotion by ID
+      tags:
+        - Emotions
+      parameters:
+        - name: emotionId
+          in: path
+          description: Returns a single emotion based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: Emotion retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoEmotionOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing emotion
+      description: Updates the profile information of an existing emotion
+      tags:
+        - Emotions
+      parameters:
+        - name: emotionId
+          in: path
+          description: Unique ID of the emotion to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update emotion profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoEmotionIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: Emotion updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoEmotionOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing emotion
+      description: Deletes a emotion profile by ID
+      tags:
+        - Emotions
+      parameters:
+        - name: emotionId
+          in: path
+          description: Unique ID of the emotion to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: Emotion deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+  # SONGS
+  /songs:
+    get:
+      summary: Returns a list of all application songs.
+      tags:
+        - Songs
+
+      responses:
+        # ok
+        '200':
+          description: Emotions retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoSongOut'
+              # 2 examples
+              # example 1
+              # example 2
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new song
+      tags:
+        - Songs
+      requestBody:
+        description: Song data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoSongIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: Song created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSongOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /songs/{songId}:
+    get:
+      summary: Get song by ID
+      tags:
+        - Songs
+      parameters:
+        - name: songId
+          in: path
+          description: Returns a single song based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: Song retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSongOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing song
+      description: Updates the profile information of an existing song
+      tags:
+        - Songs
+      parameters:
+        - name: songId
+          in: path
+          description: Unique ID of the song to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update song profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoSongIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: Song updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSongOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing song
+      description: Deletes a song profile by ID
+      tags:
+        - Songs
+      parameters:
+        - name: songId
+          in: path
+          description: Unique ID of the song to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: Song deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # SPOTS
+  /spots:
+    get:
+      summary: Returns a list of all application spots.
+      tags:
+        - Spots
+
+      responses:
+        # ok
+        '200':
+          description: Spots retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoSpotOut'
+              # 2 examples
+              # example 1
+              # example 2
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new spot
+      tags:
+        - Spots
+      requestBody:
+        description: Spot data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoSpotIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: Spot created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSpotOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /spots/{spotId}:
+    get:
+      summary: Get spot by ID
+      tags:
+        - Spots
+      parameters:
+        - name: spotId
+          in: path
+          description: Returns a single spot based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: Spot retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSpotOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing spot
+      description: Updates the profile information of an existing spot
+      tags:
+        - Spots
+      parameters:
+        - name: spotId
+          in: path
+          description: Unique ID of the song to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update song profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoSpotIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: Song updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSpotOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing spot
+      description: Deletes a spot profile by ID
+      tags:
+        - Spots
+      parameters:
+        - name: spotId
+          in: path
+          description: Unique ID of the spot to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: Spot deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # PODCATS
+  /podcats:
+    get:
+      summary: Returns a list of all application podcats.
+      tags:
+        - Podcats
+
+      responses:
+        # ok
+        '200':
+          description: Podcat retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoPodcatOut'
+              # 2 examples
+              # example 1
+              # example 2
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new podcat
+      tags:
+        - Podcats
+      requestBody:
+        description: podcat data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoPodcatIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: Podcat created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoPodcatOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /podcats/{podcatId}:
+    get:
+      summary: Get podcat by ID
+      tags:
+        - Podcats
+      parameters:
+        - name: podcatId
+          in: path
+          description: Returns a single podcat based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: Podcat retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoPodcatOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing podcat
+      description: Updates the profile information of an existing podcat
+      tags:
+        - Podcats
+      parameters:
+        - name: podcatId
+          in: path
+          description: Unique ID of the podcat to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update podcat profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoPodcatIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: Podcat updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoPodcatOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing podcat
+      description: Deletes a podcat profile by ID
+      tags:
+        - Podcats
+      parameters:
+        - name: podcatId
+          in: path
+          description: Unique ID of the podcat to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: Podcat deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # NOTES
+  /notes:
+    get:
+      summary: Returns a list of all application notes.
+      tags:
+        - Notes
+
+      responses:
+        # ok
+        '200':
+          description: Notes retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoNoteOut'
+              # 2 examples
+              # example 1
+              # example 2
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new note
+      tags:
+        - Notes
+      requestBody:
+        description: Note data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoNoteIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: Note created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoNoteOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /notes/{noteId}:
+    get:
+      summary: Get note by ID
+      tags:
+        - Notes
+      parameters:
+        - name: noteId
+          in: path
+          description: Returns a single note based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: Note retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoNoteOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing note
+      description: Updates the profile information of an existing note
+      tags:
+        - Notes
+      parameters:
+        - name: noteId
+          in: path
+          description: Unique ID of the note to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update note profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoNoteIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: Note updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoNoteOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing note
+      description: Deletes a note profile by ID
+      tags:
+        - Notes
+      parameters:
+        - name: noteId
+          in: path
+          description: Unique ID of the note to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: Note deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ROUTES
+  /routes:
+    get:
+      summary: Returns a list of all application routes.
+      tags:
+        - Routes
+
+      responses:
+        # ok
+        '200':
+          description: Routes retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoRouteOut'
+              # 2 examples
+              # example 1
+              # example 2
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new route
+      tags:
+        - Routes
+      requestBody:
+        description: Route data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoRouteIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: Route created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoRouteOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /routes/{routeId}:
+    get:
+      summary: Get route by ID
+      tags:
+        - Routes
+      parameters:
+        - name: routeId
+          in: path
+          description: Returns a single route based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: Route retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoRouteOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing route
+      description: Updates the profile information of an existing route
+      tags:
+        - Routes
+      parameters:
+        - name: routeId
+          in: path
+          description: Unique ID of the route to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update route profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DtoRouteIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: Route updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoRouteOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing route
+      description: Deletes a route profile by ID
+      tags:
+        - Routes
+      parameters:
+        - name: routeId
+          in: path
+          description: Unique ID of the route to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: Route deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
 components:
   schemas:
 
     # users
-    UserIn:
+    DtoUserIn:
       type: object
       description: User registration data (without ID)
 
-    UserOut:
+    DtoUserOut:
       type: object
       description: Complete user data returned by API (with ID)
 
+    # emotions
+    DtoEmotionIn:
+      type: object
+      description: Emotion registration data (without ID)
+
+    DtoEmotionOut:
+      type: object
+      description: Complete emotion data returned by API
+
+    # songs
+    DtoSongIn:
+      type: object
+      description: Song registration data (without ID)
+
+    DtoSongOut:
+      type: object
+      description: Complete song data returned by API
+
+    # spots
+    DtoSpotIn:
+      type: object
+      description: Spot registration data (without ID)
+
+    DtoSpotOut:
+      type: object
+      description: Complete spot data returned by API
+
+    # podcats
+    DtoPodcatIn:
+      type: object
+      description: Podcat registration data (without ID)
+
+    DtoPodcatOut:
+      type: object
+      description: Complete Podcat data returned by API
+
+    # notes
+    DtoNoteIn:
+      type: object
+      description: Note registration data (without ID)
+
+    DtoNoteOut:
+      type: object
+      description: Complete note data returned by API
+
+    # routes
+    DtoRouteIn:
+      type: object
+      description: Route registration data (without ID)
+
+    DtoRouteOut:
+      type: object
+      description: Complete route data returned by API
     #--------------------------
     # ERROR SCHEMAS (ErrorDto)
     #--------------------------
