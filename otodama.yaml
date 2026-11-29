@@ -1,0 +1,297 @@
+openapi: 3.1.0
+info:
+  title: Otodama API
+  description: API to manage Otodama
+  version: 1.0.0
+servers:
+  - url: https://otodama.svalerojgb.com
+    description: Internal staging server for testing
+
+tags:
+  - name: Users
+    description: Everything about the users
+
+paths:
+  /users:
+    get:
+      summary: Returns a list of all application users.
+      tags:
+        - Users
+
+      responses:
+        # ok
+        '200':
+          description: Users retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserOut'
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Register a new user
+      tags:
+        - Users
+      requestBody:
+        description: User data to register
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserIn'
+            # 2 examples
+            # example 1
+            # example 2
+
+      responses:
+        # ok
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /users/{userId}:
+    get:
+      summary: Get user by ID
+      tags:
+        - Users
+      parameters:
+        - name: userId
+          in: path
+          description: Returns a single user based on their unique identifier
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        # ok
+        '200':
+          description: User retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: Update an existing user
+      description: Updates the profile information of an existing user
+      tags:
+        - Users
+      parameters:
+        - name: userId
+          in: path
+          description: Unique ID of the user to update
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        description: Update user profile data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserIn'
+            # 2 examples
+            # example 1
+            # example 2
+      responses:
+        # ok
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+            # 2 examples
+            # example 1
+            # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an existing user
+      description: Deletes a user profile by ID
+      tags:
+        - Users
+      parameters:
+        - name: userId
+          in: path
+          description: Unique ID of the user to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        # ok
+        '200':
+          description: User deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+              # 2 examples
+              # example 1
+              # example 2
+
+        # Reutilizamos respuestas de error comunes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+
+    # users
+    UserIn:
+      type: object
+      description: User registration data (without ID)
+
+    UserOut:
+      type: object
+      description: Complete user data returned by API (with ID)
+
+    #--------------------------
+    # ERROR SCHEMAS (ErrorDto)
+    #--------------------------
+    # 400 - BAD REQUEST (Validation errors)
+    BadRequest:
+      type: object
+      description: Validation error in the submitted data
+      properties:
+        errorCode:
+          type: integer
+          example: 400
+        errorMessage:
+          type: string
+          example: "Validation Error"
+        errors:
+          type: object
+          description: Map of fields that failed validation and reasons
+          example:
+            name: "The field cannot be blank"
+            id: "The ID is invalid"
+
+    # 404 - NOT FOUND (Resource not found)
+    NotFound:
+      type: object
+      description: The requested resource by ID or identifier does not exist
+      properties:
+        errorCode:
+          type: integer
+          example: 404
+        errorMessage:
+          type: string
+          example: "Resource not found"
+        errors:
+          type: object
+
+    # 409 - CONFLICT (Duplicate or state collision)
+    Conflict:
+      type: object
+      description: The resource already exists or conflicts with existing records
+      properties:
+        errorCode:
+          type: integer
+          example: 409
+        errorMessage:
+          type: string
+          example: "The resource already exists"
+        errors:
+          type: object
+
+    # 500 - INTERNAL SERVER ERROR (Server crash or unexpected error)
+    InternalServerError:
+      type: object
+      description: An unexpected internal error occurred on the server
+      properties:
+        errorCode:
+          type: integer
+          example: 500
+        errorMessage:
+          type: string
+          example: "Internal Server Error"
+        errors:
+          type: object
+
+  #----------------------------------------------------
+  # REUSABLE RESPONSES (components/responses)
+  # Empaquetan description + content + schema en 2 líneas
+  #----------------------------------------------------
+  responses:
+    BadRequest:
+      description: Validation error in submitted data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BadRequest'
+
+    NotFound:
+      description: The requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFound'
+
+    Conflict:
+      description: The resource already exists or conflicts with existing data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Conflict'
+
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InternalServerError'
