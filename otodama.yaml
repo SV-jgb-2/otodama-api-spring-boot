@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Otodama API
-  description: API to manage Otodama
+  description: API to manage Otodama (sound routes, emotions, songs, spots, podcasts, and notes)
   version: 1.0.0
 servers:
   - url: https://otodama.svalerojgb.com
@@ -9,6 +9,20 @@ servers:
 
 tags:
   - name: Users
+    description: Application user management
+  - name: Emotions
+    description: Emotion management
+  - name: Songs
+    description: Song management
+  - name: Spots
+    description: Sound spot and location management
+  - name: Podcasts
+    description: Podcast and long audio note management
+  - name: Notes
+    description: Written note management
+  - name: Routes
+    description: Sound routes management (musical trails)
+
 paths:
   # USERS
   /users:
@@ -16,9 +30,7 @@ paths:
       summary: Returns a list of all application users.
       tags:
         - Users
-
       responses:
-        # ok
         '200':
           description: Users retrieved successfully
           content:
@@ -27,11 +39,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoUserOut'
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -46,23 +53,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoUserIn'
-            # 2 examples
-            # example 1
-            # example 2
-
       responses:
-        # ok
         '201':
           description: User created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -78,26 +75,19 @@ paths:
       parameters:
         - name: userId
           in: path
-          description: Returns a single user based on their unique identifier
+          description: Unique identifier of the user
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
           description: User retrieved successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -126,22 +116,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoUserIn'
-            # 2 examples
-            # example 1
-            # example 2
       responses:
-        # ok
         '200':
           description: User updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -166,18 +147,8 @@ paths:
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
+        '204':
           description: User deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -193,9 +164,7 @@ paths:
       summary: Returns a list of all application emotions.
       tags:
         - Emotions
-
       responses:
-        # ok
         '200':
           description: Emotions retrieved successfully
           content:
@@ -204,10 +173,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoEmotionOut'
-              # 2 examples
-              # example 1
-              # example 2
-        # Reutilizamos respuestas de error comunes
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -222,23 +187,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoEmotionIn'
-            # 2 examples
-            # example 1
-            # example 2
-
       responses:
-        # ok
         '201':
           description: Emotion created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -254,26 +209,19 @@ paths:
       parameters:
         - name: emotionId
           in: path
-          description: Returns a single emotion based on their unique identifier
+          description: Unique identifier of the emotion
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
           description: Emotion retrieved successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -283,7 +231,7 @@ paths:
 
     put:
       summary: Update an existing emotion
-      description: Updates the profile information of an existing emotion
+      description: Updates the information of an existing emotion
       tags:
         - Emotions
       parameters:
@@ -296,28 +244,19 @@ paths:
             format: int64
             example: 1
       requestBody:
-        description: Update emotion profile data
+        description: Update emotion data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoEmotionIn'
-            # 2 examples
-            # example 1
-            # example 2
       responses:
-        # ok
         '200':
           description: Emotion updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -329,7 +268,7 @@ paths:
 
     delete:
       summary: Delete an existing emotion
-      description: Deletes a emotion profile by ID
+      description: Deletes an emotion by ID
       tags:
         - Emotions
       parameters:
@@ -342,18 +281,8 @@ paths:
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
+        '204':
           description: Emotion deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -363,28 +292,21 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-
   # SONGS
   /songs:
     get:
       summary: Returns a list of all application songs.
       tags:
         - Songs
-
       responses:
-        # ok
         '200':
-          description: Emotions retrieved successfully
+          description: Songs retrieved successfully
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoSongOut'
-              # 2 examples
-              # example 1
-              # example 2
-        # Reutilizamos respuestas de error comunes
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -399,23 +321,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSongIn'
-            # 2 examples
-            # example 1
-            # example 2
-
       responses:
-        # ok
         '201':
           description: Song created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -431,26 +343,19 @@ paths:
       parameters:
         - name: songId
           in: path
-          description: Returns a single song based on their unique identifier
+          description: Unique identifier of the song
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
           description: Song retrieved successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -460,7 +365,7 @@ paths:
 
     put:
       summary: Update an existing song
-      description: Updates the profile information of an existing song
+      description: Updates the information of an existing song
       tags:
         - Songs
       parameters:
@@ -473,28 +378,19 @@ paths:
             format: int64
             example: 1
       requestBody:
-        description: Update song profile data
+        description: Update song data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSongIn'
-            # 2 examples
-            # example 1
-            # example 2
       responses:
-        # ok
         '200':
           description: Song updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -506,7 +402,7 @@ paths:
 
     delete:
       summary: Delete an existing song
-      description: Deletes a song profile by ID
+      description: Deletes a song by ID
       tags:
         - Songs
       parameters:
@@ -519,18 +415,8 @@ paths:
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
+        '204':
           description: Song deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -546,9 +432,7 @@ paths:
       summary: Returns a list of all application spots.
       tags:
         - Spots
-
       responses:
-        # ok
         '200':
           description: Spots retrieved successfully
           content:
@@ -557,10 +441,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoSpotOut'
-              # 2 examples
-              # example 1
-              # example 2
-        # Reutilizamos respuestas de error comunes
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -575,23 +455,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSpotIn'
-            # 2 examples
-            # example 1
-            # example 2
-
       responses:
-        # ok
         '201':
           description: Spot created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -607,26 +477,19 @@ paths:
       parameters:
         - name: spotId
           in: path
-          description: Returns a single spot based on their unique identifier
+          description: Unique identifier of the spot
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
           description: Spot retrieved successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -636,41 +499,32 @@ paths:
 
     put:
       summary: Update an existing spot
-      description: Updates the profile information of an existing spot
+      description: Updates the information of an existing spot
       tags:
         - Spots
       parameters:
         - name: spotId
           in: path
-          description: Unique ID of the song to update
+          description: Unique ID of the spot to update
           required: true
           schema:
             type: integer
             format: int64
             example: 1
       requestBody:
-        description: Update song profile data
+        description: Update spot data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSpotIn'
-            # 2 examples
-            # example 1
-            # example 2
       responses:
-        # ok
         '200':
-          description: Song updated successfully
+          description: Spot updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -682,7 +536,7 @@ paths:
 
     delete:
       summary: Delete an existing spot
-      description: Deletes a spot profile by ID
+      description: Deletes a spot by ID
       tags:
         - Spots
       parameters:
@@ -695,18 +549,8 @@ paths:
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
+        '204':
           description: Spot deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -716,58 +560,42 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  # PODCATS
-  /podcats:
+  # PODCASTS
+  /podcasts:
     get:
-      summary: Returns a list of all application podcats.
+      summary: Returns a list of all application podcasts.
       tags:
-        - Podcats
-
+        - Podcasts
       responses:
-        # ok
         '200':
-          description: Podcat retrieved successfully
+          description: Podcasts retrieved successfully
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/DtoPodcatOut'
-              # 2 examples
-              # example 1
-              # example 2
-        # Reutilizamos respuestas de error comunes
+                  $ref: '#/components/schemas/DtoPodcastOut'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     post:
-      summary: Register a new podcat
+      summary: Register a new podcast
       tags:
-        - Podcats
+        - Podcasts
       requestBody:
-        description: podcat data to register
+        description: Podcast data to register
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DtoPodcatIn'
-            # 2 examples
-            # example 1
-            # example 2
-
+              $ref: '#/components/schemas/DtoPodcastIn'
       responses:
-        # ok
         '201':
-          description: Podcat created successfully
+          description: Podcast created successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DtoPodcatOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
+                $ref: '#/components/schemas/DtoPodcastOut'
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -775,34 +603,27 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /podcats/{podcatId}:
+  /podcasts/{podcastId}:
     get:
-      summary: Get podcat by ID
+      summary: Get podcast by ID
       tags:
-        - Podcats
+        - Podcasts
       parameters:
-        - name: podcatId
+        - name: podcastId
           in: path
-          description: Returns a single podcat based on their unique identifier
+          description: Unique identifier of the podcast
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
-          description: Podcat retrieved successfully
+          description: Podcast retrieved successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DtoPodcatOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
+                $ref: '#/components/schemas/DtoPodcastOut'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -811,42 +632,33 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
     put:
-      summary: Update an existing podcat
-      description: Updates the profile information of an existing podcat
+      summary: Update an existing podcast
+      description: Updates the information of an existing podcast
       tags:
-        - Podcats
+        - Podcasts
       parameters:
-        - name: podcatId
+        - name: podcastId
           in: path
-          description: Unique ID of the podcat to update
+          description: Unique ID of the podcast to update
           required: true
           schema:
             type: integer
             format: int64
             example: 1
       requestBody:
-        description: Update podcat profile data
+        description: Update podcast data
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DtoPodcatIn'
-            # 2 examples
-            # example 1
-            # example 2
+              $ref: '#/components/schemas/DtoPodcastIn'
       responses:
-        # ok
         '200':
-          description: Podcat updated successfully
+          description: Podcast updated successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DtoPodcatOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
+                $ref: '#/components/schemas/DtoPodcastOut'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -857,32 +669,22 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
     delete:
-      summary: Delete an existing podcat
-      description: Deletes a podcat profile by ID
+      summary: Delete an existing podcast
+      description: Deletes a podcast by ID
       tags:
-        - Podcats
+        - Podcasts
       parameters:
-        - name: podcatId
+        - name: podcastId
           in: path
-          description: Unique ID of the podcat to delete
+          description: Unique ID of the podcast to delete
           required: true
           schema:
             type: integer
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
-          description: Podcat deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
+        '204':
+          description: Podcast deleted successfully
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -898,9 +700,7 @@ paths:
       summary: Returns a list of all application notes.
       tags:
         - Notes
-
       responses:
-        # ok
         '200':
           description: Notes retrieved successfully
           content:
@@ -909,10 +709,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoNoteOut'
-              # 2 examples
-              # example 1
-              # example 2
-        # Reutilizamos respuestas de error comunes
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -927,23 +723,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoNoteIn'
-            # 2 examples
-            # example 1
-            # example 2
-
       responses:
-        # ok
         '201':
           description: Note created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -959,26 +745,19 @@ paths:
       parameters:
         - name: noteId
           in: path
-          description: Returns a single note based on their unique identifier
+          description: Unique identifier of the note
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
           description: Note retrieved successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -988,7 +767,7 @@ paths:
 
     put:
       summary: Update an existing note
-      description: Updates the profile information of an existing note
+      description: Updates the information of an existing note
       tags:
         - Notes
       parameters:
@@ -1001,28 +780,19 @@ paths:
             format: int64
             example: 1
       requestBody:
-        description: Update note profile data
+        description: Update note data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoNoteIn'
-            # 2 examples
-            # example 1
-            # example 2
       responses:
-        # ok
         '200':
           description: Note updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1034,7 +804,7 @@ paths:
 
     delete:
       summary: Delete an existing note
-      description: Deletes a note profile by ID
+      description: Deletes a note by ID
       tags:
         - Notes
       parameters:
@@ -1047,18 +817,8 @@ paths:
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
+        '204':
           description: Note deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1074,9 +834,7 @@ paths:
       summary: Returns a list of all application routes.
       tags:
         - Routes
-
       responses:
-        # ok
         '200':
           description: Routes retrieved successfully
           content:
@@ -1085,10 +843,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoRouteOut'
-              # 2 examples
-              # example 1
-              # example 2
-        # Reutilizamos respuestas de error comunes
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1103,23 +857,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoRouteIn'
-            # 2 examples
-            # example 1
-            # example 2
-
       responses:
-        # ok
         '201':
           description: Route created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -1135,26 +879,19 @@ paths:
       parameters:
         - name: routeId
           in: path
-          description: Returns a single route based on their unique identifier
+          description: Unique identifier of the route
           required: true
           schema:
             type: integer
             format: int64
             example: 1
-
       responses:
-        # ok
         '200':
           description: Route retrieved successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1164,7 +901,7 @@ paths:
 
     put:
       summary: Update an existing route
-      description: Updates the profile information of an existing route
+      description: Updates the information of an existing route
       tags:
         - Routes
       parameters:
@@ -1177,28 +914,19 @@ paths:
             format: int64
             example: 1
       requestBody:
-        description: Update route profile data
+        description: Update route data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoRouteIn'
-            # 2 examples
-            # example 1
-            # example 2
       responses:
-        # ok
         '200':
           description: Route updated successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
-            # 2 examples
-            # example 1
-            # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1210,7 +938,7 @@ paths:
 
     delete:
       summary: Delete an existing route
-      description: Deletes a route profile by ID
+      description: Deletes a route by ID
       tags:
         - Routes
       parameters:
@@ -1223,18 +951,8 @@ paths:
             format: int64
             example: 1
       responses:
-        # ok
-        '200':
+        '204':
           description: Route deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-              # 2 examples
-              # example 1
-              # example 2
-
-        # Reutilizamos respuestas de error comunes
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1244,76 +962,951 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-
 components:
   schemas:
-
-    # users
-    DtoUserIn:
+    #----------------------------------------------------
+    # USERS
+    #----------------------------------------------------
+    DtoUserBase:
       type: object
-      description: User registration data (without ID)
+      description: Shared user profile fields (excluding credentials and server-generated fields)
+      required:
+        - userName
+        - email
+      properties:
+        userName:
+          type: string
+          minLength: 3
+          maxLength: 50
+          description: >
+            A custom username assigned to the profile by the user.
+            **It must be unique**; if another record with this name already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: Santiago
+        email:
+          type: string
+          format: email
+          minLength: 5
+          maxLength: 100
+          description: >
+            User email. A custom email assigned to the profile by the user.
+            **It must be unique**; if another record with this email already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: santi@otodama.com
+        role:
+          type: string
+          minLength: 5
+          maxLength: 20
+          description: User role
+          example: ROLE_USER
+        followersCount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of user followers
+          example: 3
+        isActive:
+          type: boolean
+          default: true
+          description: Whether the user account is active
+          example: true
+        avatarUrl:
+          type: ['string', 'null']
+          format: uri
+          maxLength: 255
+          description: Public URL of the user avatar image
+          example: https://cdn.otodama.com/avatars/golfoBerto.png
+
+    DtoUserIn:
+      allOf:
+        - $ref: '#/components/schemas/DtoUserBase'
+        - type: object
+          description: User registration / update input data
+          required:
+            - password
+          properties:
+            password:
+              type: string
+              format: password
+              minLength: 8
+              maxLength: 250
+              description: User password (never returned in output DTOs)
+              example: Otodama1234
 
     DtoUserOut:
-      type: object
-      description: Complete user data returned by API (with ID)
+      allOf:
+        - type: object
+          description: Complete public user data returned by API (with ID and createdAt, without password)
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique user ID
+              example: 3
+            createdAt:
+              type: string
+              format: date
+              description: Date when the user was registered
+              example: '2026-12-03'
+        - $ref: '#/components/schemas/DtoUserBase'
 
-    # emotions
+    #----------------------------------------------------
+    # EMOTIONS
+    #----------------------------------------------------
     DtoEmotionIn:
       type: object
-      description: Emotion registration data (without ID)
+      description: Emotion registration data (without ID, createdAt)
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 5
+          maxLength: 100
+          description: >
+            Emotion name. It must be a custom name assigned to an emotion by the user.
+            **It must be unique**; if another record with this name already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: Felicidad
+        hexColor:
+          type: ['string', 'null']
+          maxLength: 7
+          pattern: '^#[0-9A-Fa-f]{6}$'
+          description: Hexadecimal color code associated with the emotion
+          example: '#FFD700'
+        iconUrl:
+          type: ['string', 'null']
+          format: uri
+          maxLength: 250
+          description: Public URL of the emotion icon
+          example: https://cdn.otodama.com/icons/felicidad.svg
+        description:
+          type: ['string', 'null']
+          maxLength: 500
+          description: Emotion description
+          example: Esos pequeños momentos que suman sonrisas
+        energyLevel:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Energy level scale of an emotion
+          example: 10
+        isPositive:
+          type: boolean
+          description: Whether the emotion is positive
+          example: true
+        # Relations
+        userId:
+          type: ['integer', 'null']
+          format: int64
+          description: User to whom the emotion belongs
+          example: 2
+        songId:
+          type: ['integer', 'null']
+          format: int64
+          description: An emotion can refer to a song
+          example: 2
+        spotId:
+          type: ['integer', 'null']
+          format: int64
+          description: An emotion can refer to a spot
+          example: 3
+        podcastId:
+          type: ['integer', 'null']
+          format: int64
+          description: An emotion can refer to a podcast
+          example: 4
+        noteId:
+          type: ['integer', 'null']
+          format: int64
+          description: An emotion can refer to a note
+          example: 2
+        routeId:
+          type: ['integer', 'null']
+          format: int64
+          description: An emotion can refer to a route
+          example: 1
 
     DtoEmotionOut:
-      type: object
-      description: Complete emotion data returned by API
+      allOf:
+        - type: object
+          description: Complete emotion data returned by API
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique emotion ID
+              example: 3
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: EMOTION
+            createdAt:
+              type: string
+              format: date
+              description: Date when the emotion was registered
+              example: '2026-12-03'
+            users:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoUserSummary'
+            songs:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSongSummary'
+            spots:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSpotSummary'
+            podcasts:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoPodcastSummary'
+            notes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoNoteSummary'
+            routes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoRouteSummary'
+        - $ref: '#/components/schemas/DtoEmotionIn'
 
-    # songs
+    #----------------------------------------------------
+    # SONGS
+    #----------------------------------------------------
     DtoSongIn:
       type: object
-      description: Song registration data (without ID)
+      description: >
+        Song registration data. The remaining song fields
+        (artist, duration, album, etc.) are automatically retrieved from the external API.
+      properties:
+        personalizedName:
+          type: string
+          maxLength: 100
+          description: A custom name assigned to the song by the user.
+          example: My favorite song for working out
+        # Relations
+        userId:
+          type: ['integer', 'null']
+          format: int64
+          description: User to whom the song belongs
+          example: 2
+        emotionId:
+          type: ['integer', 'null']
+          format: int64
+          description: A song can refer to an emotion
+          example: 2
+        spotId:
+          type: ['integer', 'null']
+          format: int64
+          description: A song can refer to a spot
+          example: 3
+        podcastId:
+          type: ['integer', 'null']
+          format: int64
+          description: A song can refer to a podcast
+          example: 4
+        noteId:
+          type: ['integer', 'null']
+          format: int64
+          description: A song can refer to a note
+          example: 2
+        routeId:
+          type: ['integer', 'null']
+          format: int64
+          description: A song can refer to a route
+          example: 1
 
     DtoSongOut:
-      type: object
-      description: Complete song data returned by API
+      allOf:
+        - type: object
+          description: Complete song data returned by API
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique song ID
+              example: 3
+            title:
+              type: string
+              description: Title of the song
+              example: New Woman
+            artistName:
+              type: string
+              description: Artist's name
+              example: Lisa y Rosalía
+            createdAt:
+              type: string
+              format: date
+              description: Date when the song was registered
+              example: '2026-12-03'
+            albumTitle:
+              type: string
+              description: Album name
+              example: Alter Ego
+            coverUrl:
+              type: ['string', 'null']
+              format: uri
+              description: Cover image URL
+              example: https://cdn.otodama.com/covers/alter-ego.jpg
+            previewUrl:
+              type: ['string', 'null']
+              format: uri
+              description: 30s MP3 direct stream (Deezer preview)
+              example: https://cdns-preview-d.dzcdn.net/stream/sample.mp3
+            durationSeconds:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Total duration in seconds (Deezer duration)
+              example: 207
+            reputationRating:
+              type: number
+              format: float
+              minimum: 1.0
+              maximum: 5.0
+              description: Average rating 1.0 to 5.0
+              example: 4.5
+            isExplicit:
+              type: boolean
+              description: Explicit content filter
+              example: false
+            releaseDate:
+              type: string
+              format: date
+              description: Original release date
+              example: '2024-08-16'
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: SONG
+            users:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoUserSummary'
+            emotions:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoEmotionSummary'
+            spots:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSpotSummary'
+            podcasts:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoPodcastSummary'
+            notes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoNoteSummary'
+            routes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoRouteSummary'
+        - $ref: '#/components/schemas/DtoSongIn'
 
-    # spots
+    #----------------------------------------------------
+    # SPOTS
+    #----------------------------------------------------
     DtoSpotIn:
       type: object
-      description: Spot registration data (without ID)
+      description: Spot registration data (without ID, createdAt)
+      required:
+        - name
+        - city
+        - latitude
+        - longitude
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: >
+            Custom name assigned to a spot.
+            **It must be unique**; if another record with this name already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: Wind Lookout
+        city:
+          type: string
+          maxLength: 100
+          description: City with which you associate the content
+          example: Zaragoza
+        latitude:
+          type: number
+          format: double
+          description: Latitude coordinate captured in Google Maps
+          example: 41.65606
+        longitude:
+          type: number
+          format: double
+          description: Longitude coordinate captured in Google Maps
+          example: -0.87734
+        imageUrl:
+          type: ['string', 'null']
+          format: uri
+          description: Photo URL of the spot (Camera / Gallery)
+          example: https://cdn.otodama.com/spots/wind-lookout.png
+        acousticQuality:
+          type: ['number', 'null']
+          format: float
+          minimum: 0
+          description: Acoustic quality rating
+          example: 5.0
+        isIndoor:
+          type: boolean
+          description: Indoor or outdoor spot
+          example: true
+        # Relations
+        userId:
+          type: ['integer', 'null']
+          format: int64
+          description: User to whom the spot belongs
+          example: 2
+        songId:
+          type: ['integer', 'null']
+          format: int64
+          description: A spot can refer to a song
+          example: 2
+        emotionId:
+          type: ['integer', 'null']
+          format: int64
+          description: A spot can refer to an emotion
+          example: 3
+        podcastId:
+          type: ['integer', 'null']
+          format: int64
+          description: A spot can refer to a podcast
+          example: 4
+        noteId:
+          type: ['integer', 'null']
+          format: int64
+          description: A spot can refer to a note
+          example: 2
+        routeId:
+          type: ['integer', 'null']
+          format: int64
+          description: A spot can refer to a route
+          example: 1
 
     DtoSpotOut:
-      type: object
-      description: Complete spot data returned by API
+      allOf:
+        - type: object
+          description: Complete spot data returned by API
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique Spot ID
+              example: 4
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: SPOT
+            createdAt:
+              type: string
+              format: date
+              description: Date when the spot was registered
+              example: '2026-04-14'
+            users:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoUserSummary'
+            songs:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSongSummary'
+            emotions:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoEmotionSummary'
+            podcasts:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoPodcastSummary'
+            notes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoNoteSummary'
+            routes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoRouteSummary'
+        - $ref: '#/components/schemas/DtoSpotIn'
 
-    # podcats
-    DtoPodcatIn:
+    #----------------------------------------------------
+    # PODCASTS
+    #----------------------------------------------------
+    DtoPodcastIn:
       type: object
-      description: Podcat registration data (without ID)
+      description: Podcast registration data (without ID, createdAt)
+      required:
+        - title
+        - audioUrl
+      properties:
+        title:
+          type: string
+          maxLength: 150
+          description: >
+            Custom title assigned to a podcast by the user.
+            **It must be unique**; if another record with this title already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: A normal day ...
+        audioUrl:
+          type: string
+          format: uri
+          maxLength: 255
+          description: Uploaded voice/audio file URL
+          example: https://cdn.otodama.com/podcasts/a-normal-day.mp3
+        coverUrl:
+          type: ['string', 'null']
+          format: uri
+          maxLength: 255
+          description: Podcast cover URL (Gallery / Camera)
+          example: https://cdn.otodama.com/podcasts/covers/busido.png
+        fileSizeMb:
+          type: number
+          format: float
+          minimum: 0
+          description: Size of the uploaded file in MB
+          example: 7.5
+        isPublic:
+          type: boolean
+          description: Private or public on the map
+          example: true
+        # Relations
+        userId:
+          type: ['integer', 'null']
+          format: int64
+          description: User to whom the podcast belongs
+          example: 2
+        songId:
+          type: ['integer', 'null']
+          format: int64
+          description: A podcast can refer to a song
+          example: 2
+        emotionId:
+          type: ['integer', 'null']
+          format: int64
+          description: A podcast can refer to an emotion
+          example: 3
+        spotId:
+          type: ['integer', 'null']
+          format: int64
+          description: A podcast can refer to a spot
+          example: 4
+        noteId:
+          type: ['integer', 'null']
+          format: int64
+          description: A podcast can refer to a note
+          example: 2
+        routeId:
+          type: ['integer', 'null']
+          format: int64
+          description: A podcast can refer to a route
+          example: 1
 
-    DtoPodcatOut:
-      type: object
-      description: Complete Podcat data returned by API
+    DtoPodcastOut:
+      allOf:
+        - type: object
+          description: Complete podcast data returned by API
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique Podcast ID
+              example: 4
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: PODCAST
+            createdAt:
+              type: string
+              format: date
+              description: Date when the podcast was registered
+              example: '2026-04-14'
+            users:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoUserSummary'
+            songs:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSongSummary'
+            emotions:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoEmotionSummary'
+            spots:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSpotSummary'
+            notes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoNoteSummary'
+            routes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoRouteSummary'
+        - $ref: '#/components/schemas/DtoPodcastIn'
 
-    # notes
+    #----------------------------------------------------
+    # NOTES
+    #----------------------------------------------------
     DtoNoteIn:
       type: object
-      description: Note registration data (without ID)
+      description: Note registration data (without ID, createdAt)
+      required:
+        - title
+        - message
+      properties:
+        title:
+          type: string
+          maxLength: 50
+          description: >
+            Custom title assigned to a note by the user.
+            **It must be unique**; if another record with this title already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: On the riverbank, I wrote to myself
+        message:
+          type: string
+          description: Text of the note
+          example: Hello, I sat by the riverbank and wrote, while listening to a song by Lisa and Rosalía.
+        imageUrl:
+          type: ['string', 'null']
+          format: uri
+          maxLength: 255
+          description: Optional photo URL attached from the gallery
+          example: https://cdn.otodama.com/notes/riverbank.jpg
+        isAnonymous:
+          type: boolean
+          description: Post with or without an alias
+          example: false
+        # Relations
+        userId:
+          type: ['integer', 'null']
+          format: int64
+          description: User to whom the note belongs
+          example: 2
+        songId:
+          type: ['integer', 'null']
+          format: int64
+          description: A note can refer to a song
+          example: 2
+        emotionId:
+          type: ['integer', 'null']
+          format: int64
+          description: A note can refer to an emotion
+          example: 3
+        spotId:
+          type: ['integer', 'null']
+          format: int64
+          description: A note can refer to a spot
+          example: 4
+        podcastId:
+          type: ['integer', 'null']
+          format: int64
+          description: A note can refer to a podcast
+          example: 4
+        routeId:
+          type: ['integer', 'null']
+          format: int64
+          description: A note can refer to a route
+          example: 1
 
     DtoNoteOut:
-      type: object
-      description: Complete note data returned by API
+      allOf:
+        - type: object
+          description: Complete note data returned by API
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique note ID
+              example: 4
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: NOTE
+            createdAt:
+              type: string
+              format: date
+              description: Date when the note was registered
+              example: '2026-04-14'
+            users:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoUserSummary'
+            songs:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSongSummary'
+            emotions:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoEmotionSummary'
+            spots:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSpotSummary'
+            podcasts:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoPodcastSummary'
+            routes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoRouteSummary'
+        - $ref: '#/components/schemas/DtoNoteIn'
 
-    # routes
+    #----------------------------------------------------
+    # ROUTES
+    #----------------------------------------------------
     DtoRouteIn:
       type: object
-      description: Route registration data (without ID)
+      description: Route registration data (without ID, createdAt)
+      required:
+        - title
+        - description
+      properties:
+        title:
+          type: string
+          maxLength: 100
+          description: >
+            Title of the sound route.
+            **It must be unique**; if another record with this title already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: The Calm and Ebro Route
+        description:
+          type: string
+          description: Guide and context for the walk
+          example: Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes.
+        totalDistanceKm:
+          type: ['number', 'null']
+          format: float
+          minimum: 0
+          description: Total route distance in kilometers
+          example: 4.5
+        estimatedDurationMin:
+          type: ['integer', 'null']
+          format: int32
+          minimum: 0
+          description: Estimated walking time in minutes
+          example: 55
+        isVerifiedTrail:
+          type: boolean
+          default: false
+          description: Whether the route is an officially verified trail
+          example: false
+        isFavorite:
+          type: boolean
+          default: false
+          description: Quick favorite flag
+          example: true
+        bannerUrl:
+          type: ['string', 'null']
+          format: uri
+          maxLength: 255
+          description: Panoramic cover photo URL (Gallery)
+          example: https://cdn.otodama.com/routes/ebro-calma-banner.jpg
+        # Relations
+        userId:
+          type: ['integer', 'null']
+          format: int64
+          description: User who created the route
+          example: 2
+        songId:
+          type: ['integer', 'null']
+          format: int64
+          description: A route can include or highlight a song
+          example: 2
+        emotionId:
+          type: ['integer', 'null']
+          format: int64
+          description: A route can be associated with an emotion
+          example: 3
+        spotId:
+          type: ['integer', 'null']
+          format: int64
+          description: A route can pass through a spot
+          example: 4
+        podcastId:
+          type: ['integer', 'null']
+          format: int64
+          description: A route can include a podcast
+          example: 4
+        noteId:
+          type: ['integer', 'null']
+          format: int64
+          description: A route can include a note
+          example: 2
 
     DtoRouteOut:
+      allOf:
+        - type: object
+          description: Complete route data returned by API
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: Unique route ID
+              example: 1
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: ROUTE
+            createdAt:
+              type: string
+              format: date-time
+              description: Date and time when the route was registered
+              example: '2026-12-04T16:30:00Z'
+            users:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoUserSummary'
+            songs:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSongSummary'
+            emotions:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoEmotionSummary'
+            spots:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSpotSummary'
+            podcasts:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoPodcastSummary'
+            notes:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoNoteSummary'
+        - $ref: '#/components/schemas/DtoRouteIn'
+
+    #----------------------------------------------------
+    # LIGHTWEIGHT SUMMARIES 
+    #----------------------------------------------------
+    DtoUserSummary:
       type: object
-      description: Complete route data returned by API
+      description: Compact user summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 3
+        userName:
+          type: string
+          example: Santiago
+        avatarUrl:
+          type: ['string', 'null']
+          format: uri
+          example: https://cdn.otodama.com/avatars/golfoBerto.png
+
+    DtoEmotionSummary:
+      type: object
+      description: Compact emotion summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 3
+        name:
+          type: string
+          example: Felicidad
+        hexColor:
+          type: ['string', 'null']
+          example: '#FFD700'
+
+    DtoSongSummary:
+      type: object
+      description: Compact song summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 3
+        title:
+          type: string
+          example: New Woman
+        artistName:
+          type: string
+          example: Lisa y Rosalía
+
+    DtoSpotSummary:
+      type: object
+      description: Compact spot summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 4
+        name:
+          type: string
+          example: Wind Lookout
+        city:
+          type: string
+          example: Zaragoza
+
+    DtoPodcastSummary:
+      type: object
+      description: Compact podcast summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 4
+        title:
+          type: string
+          example: A normal day ...
+
+    DtoNoteSummary:
+      type: object
+      description: Compact note summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 4
+        title:
+          type: string
+          example: On the riverbank, I wrote to myself
+
+    DtoRouteSummary:
+      type: object
+      description: Compact route summary for nested relations
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        title:
+          type: string
+          example: The Calm and Ebro Route
+        totalDistanceKm:
+          type: ['number', 'null']
+          format: float
+          example: 4.5
+
+    #----------------------------------------------------
+    # REUSABLE ENUMS
+    #----------------------------------------------------
+    contentType:
+      type: string
+      enum:
+        - EMOTION
+        - SONG
+        - PODCAST
+        - NOTE
+        - SPOT
+        - ROUTE
+
     #--------------------------
     # ERROR SCHEMAS (ErrorDto)
     #--------------------------
-    # 400 - BAD REQUEST (Validation errors)
     BadRequest:
       type: object
       description: Validation error in the submitted data
@@ -1323,15 +1916,16 @@ components:
           example: 400
         errorMessage:
           type: string
-          example: "Validation Error"
+          example: Validation Error
         errors:
-          type: object
+          type: ['object', 'null']
+          additionalProperties:
+            type: string
           description: Map of fields that failed validation and reasons
           example:
-            name: "The field cannot be blank"
-            id: "The ID is invalid"
+            name: The field cannot be blank
+            id: The ID is invalid
 
-    # 404 - NOT FOUND (Resource not found)
     NotFound:
       type: object
       description: The requested resource by ID or identifier does not exist
@@ -1341,11 +1935,12 @@ components:
           example: 404
         errorMessage:
           type: string
-          example: "Resource not found"
+          example: Resource not found
         errors:
-          type: object
+          type: ['object', 'null']
+          additionalProperties:
+            type: string
 
-    # 409 - CONFLICT (Duplicate or state collision)
     Conflict:
       type: object
       description: The resource already exists or conflicts with existing records
@@ -1355,11 +1950,12 @@ components:
           example: 409
         errorMessage:
           type: string
-          example: "The resource already exists"
+          example: The resource already exists
         errors:
-          type: object
+          type: ['object', 'null']
+          additionalProperties:
+            type: string
 
-    # 500 - INTERNAL SERVER ERROR (Server crash or unexpected error)
     InternalServerError:
       type: object
       description: An unexpected internal error occurred on the server
@@ -1369,13 +1965,14 @@ components:
           example: 500
         errorMessage:
           type: string
-          example: "Internal Server Error"
+          example: Internal Server Error
         errors:
-          type: object
+          type: ['object', 'null']
+          additionalProperties:
+            type: string
 
   #----------------------------------------------------
   # REUSABLE RESPONSES (components/responses)
-  # Empaquetan description + content + schema en 2 líneas
   #----------------------------------------------------
   responses:
     BadRequest:
