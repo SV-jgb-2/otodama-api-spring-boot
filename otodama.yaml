@@ -28,7 +28,7 @@ paths:
   /users:
     get:
       summary: Returns a list off all application  users.
-      description: > 
+      description: |
         Returns a list of all application users.
         **Note:** This endpoint will only be used if an **administration** 
         panel is developed for the **Otodama** application.
@@ -182,7 +182,7 @@ paths:
         '204':
           description: User deleted successfully
         '400':
-          $ref:
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -193,9 +193,62 @@ paths:
   # EMOTIONS
   /emotions:
     get:
-      summary: Returns a list of all application emotions.
+      summary: Returns a list of emotions (optionally filtered).
+      description: |
+        Returns available emotions in **Otodama**, including:
+        - The **6 default system emotions** preloaded with their official pastel palette (`Calm`, `Nostalgia`,
+          `Euphoria`, `Healing`, `Mystery`, `Inspiration`), identified by `userId: null` (`isSystem: true`).
+        - **Custom emotions** created by users (`userId != null`, `isSystem: false`).
+        
+        Supports optional query filters (`userId`, `isSystem`, `isPositive`):
+        - Without filters: returns all emotions in the system.
+        - `?userId=1&isSystem=true`: returns user 1's custom emotions plus the 6 official system emotions.
+        - `?isSystem=true`: returns only the 6 official system emotions.
       tags:
         - Emotions
+      parameters:
+        - in: query
+          name: userId
+          required: false
+          description: Unique identifier of the user to include their custom emotions
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            user1:
+              summary: Custom emotions of user 1
+              value: 1
+            user2:
+              summary: Custom emotions of user 2
+              value: 2
+        - in: query
+          name: isSystem
+          required: false
+          description: Whether to include official Otodama system emotions
+          schema:
+            type: boolean
+            default: true
+          examples:
+            includeSystem:
+              summary: Include official system emotions
+              value: true
+            excludeSystem:
+              summary: Exclude official system emotions
+              value: false
+        - in: query
+          name: isPositive
+          required: false
+          description: Filter emotions by positive (`true`) or reflective/melancholic (`false`) mood
+          schema:
+            type: boolean
+          examples:
+            positiveOnly:
+              summary: Positive emotions only
+              value: true
+            reflectiveOnly:
+              summary: Reflective/melancholic emotions only
+              value: false
       responses:
         '200':
           description: Emotions retrieved successfully
@@ -205,6 +258,15 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoEmotionOut'
+              examples:
+                getEmotionsBySystem:
+                  $ref: '#/components/examples/ExampleGetEmotionsBySystem'
+                getAllEmotionsUsersAndSystem:
+                  $ref: '#/components/examples/ExampleGetAllEmotionsUsersAndSystem'
+                getEmotionsEmpty:
+                  $ref: '#/components/examples/ExampleGetEmotionsEmpty'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -219,6 +281,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoEmotionIn'
+            examples:
+              fullEmotion:
+                $ref: '#/components/examples/ExamplePostEmotionInFull'
+              minimalEmotion:
+                $ref: '#/components/examples/ExamplePostEmotionInMinimal'
+
       responses:
         '201':
           description: Emotion created successfully
@@ -226,62 +294,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
+              examples:
+                fullEmotion:
+                  $ref: '#/components/examples/ExamplePostEmotionOutFull'
+                minimalEmotion:
+                  $ref: '#/components/examples/ExamplePostEmotionOutMinimal'
         '400':
-          $ref:
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /emotions/{emotionId}:
-    get:
-      summary: Get emotion by ID
-      tags:
-        - Emotions
-      parameters:
-        - name: emotionId
-          in: path
-          description: Unique identifier of the emotion
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
-      responses:
-        '200':
-          description: Emotion retrieved successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DtoEmotionOut'
-        '400':
-          $ref: #/components/responses/BadRequest''
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-
+    parameters:
+      - in: path
+        name: emotionId
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        required: true
+        description: Unique identifier of the emotion
+        examples:
+          customEmotion7:
+            summary: Custom emotion ID 7 (Autumn Rain)
+            value: 7
+          customEmotion8:
+            summary: Custom emotion ID 8 (Golden Gratitude)
+            value: 8
     put:
-      summary: Update an existing emotion
-      description: Updates the information of an existing emotion
+      summary: Update an existing custom emotion
+      description: |
+        Updates the information of an existing user-created emotion (`isSystem: false`).
+        Official preloaded Otodama system emotions (`isSystem: true`) are read-only and cannot be modified (`409 Conflict`).
       tags:
         - Emotions
-      parameters:
-        - name: emotionId
-          in: path
-          description: Unique ID of the emotion to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
-        description: Update emotion data
+        description: Updated emotion data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoEmotionIn'
+            examples:
+              fullEmotion:
+                $ref: '#/components/examples/ExamplePutEmotionInFull'
+              minimalEmotion:
+                $ref: '#/components/examples/ExamplePutEmotionInMinimal'
       responses:
         '200':
           description: Emotion updated successfully
@@ -289,38 +349,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
+              examples:
+                fullEmotionUpdated:
+                  $ref: '#/components/examples/ExamplePutEmotionOutFull'
+                minimalEmotionUpdated:
+                  $ref: '#/components/examples/ExamplePutEmotionOutMinimal'
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with existing emotion name or protected system emotion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                duplicateEmotionName:
+                  $ref: '#/components/examples/ExampleConflictEmotionDuplicateName'
+                systemEmotionImmutable:
+                  $ref: '#/components/examples/ExampleConflictSystemEmotionUpdate'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     delete:
-      summary: Delete an existing emotion
-      description: Deletes an emotion by ID
+      summary: Delete an existing custom emotion
+      description: |
+        Deletes a user-created emotion (`isSystem: false`) by ID.
+        Deletion is rejected with `409 Conflict` if:
+        - The emotion is an official Otodama system emotion (`isSystem: true`).
+        - The emotion is still referenced by existing records (such as songs, spots, podcasts, notes, or routes).
       tags:
         - Emotions
-      parameters:
-        - name: emotionId
-          in: path
-          description: Unique ID of the emotion to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: Emotion deleted successfully
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Emotion cannot be deleted because it is a system emotion or is still in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                systemEmotionProtected:
+                  $ref: '#/components/examples/ExampleConflictSystemEmotionDelete'
+                emotionInUse:
+                  $ref: '#/components/examples/ExampleConflictEmotionInUse'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -361,7 +439,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -389,7 +467,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -424,7 +502,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
         '400':
-          $ref: # '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -450,7 +528,7 @@ paths:
         '204':
           description: Song deleted successfully
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -495,7 +573,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
         '400':
-          $ref: # '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -523,7 +601,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
         '400':
-          $ref:  #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -558,7 +636,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -584,7 +662,7 @@ paths:
         '204':
           description: Spot deleted successfully
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -629,7 +707,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -657,7 +735,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
         '400':
-          $ref: # '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -692,7 +770,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
         '400':
-          $ref:  #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -718,7 +796,7 @@ paths:
         '204':
           description: Podcast deleted successfully
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -763,7 +841,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
         '400':
-          $ref:  #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -791,7 +869,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
         '400':
-          $ref: # '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -826,7 +904,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
         '400':
-          $ref: # '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -852,7 +930,7 @@ paths:
         '204':
           description: Note deleted successfully
         '400':
-          $ref: #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -897,7 +975,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
         '400':
-          $ref:  #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -925,7 +1003,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
         '400':
-          $ref:  #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -960,7 +1038,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
         '400':
-          $ref:  #'#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -986,7 +1064,7 @@ paths:
         '204':
           description: Route deleted successfully
         '400':
-          $ref: # '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -1056,7 +1134,7 @@ components:
     DtoUserOut:
       allOf:
         - type: object
-          description: User registration / update input data
+          description: Complete public user data returned by API (with ID, role, status, and createdAt; without password)
           required:
             - id
           properties:
@@ -1067,16 +1145,21 @@ components:
               example: 3
             email:
               type: string
-              description: user email
+              format: email
+              description: User email
               example: santiago@otodama.com
             role:
               type: string
               description: User role
               example: "USER_ROLE"
+            isActive:
+              type: boolean
+              description: Whether the user account is active
+              example: true
             createdAt:
               type: string
               format: date
-              description: Date when the emotion was registered
+              description: Date when the user was registered
               example: '2026-12-03'
         - $ref: '#/components/schemas/DtoUserProfile'
 
@@ -1091,19 +1174,17 @@ components:
       properties:
         name:
           type: string
-          minLength: 5
+          minLength: 3
           maxLength: 100
-          description: >
+          description: |
             Emotion name. It must be a custom name assigned to an emotion by the user.
             **It must be unique**; if another record with this name already exists,
             the API will return a **409 Conflict** response (`Conflict` schema).
-          example: Felicidad
+          example: Happiness
         hexColor:
           type: ['string', 'null']
-          maxLength: 7
-          pattern: '^#[0-9A-Fa-f]{6}$'
+          $ref: '#/components/schemas/EmotionHexColor'
           description: Hexadecimal color code associated with the emotion
-          example: '#FFD700'
         iconUrl:
           type: ['string', 'null']
           format: uri
@@ -1114,7 +1195,7 @@ components:
           type: ['string', 'null']
           maxLength: 500
           description: Emotion description
-          example: Esos pequeños momentos que suman sonrisas
+          example: Those little moments that add up to smiles
         energyLevel:
           type: integer
           format: int64
@@ -1131,31 +1212,6 @@ components:
           format: int64
           description: User to whom the emotion belongs
           example: 2
-        songId:
-          type: ['integer', 'null']
-          format: int64
-          description: An emotion can refer to a song
-          example: 2
-        spotId:
-          type: ['integer', 'null']
-          format: int64
-          description: An emotion can refer to a spot
-          example: 3
-        podcastId:
-          type: ['integer', 'null']
-          format: int64
-          description: An emotion can refer to a podcast
-          example: 4
-        noteId:
-          type: ['integer', 'null']
-          format: int64
-          description: An emotion can refer to a note
-          example: 2
-        routeId:
-          type: ['integer', 'null']
-          format: int64
-          description: An emotion can refer to a route
-          example: 1
 
     DtoEmotionOut:
       allOf:
@@ -1171,35 +1227,17 @@ components:
               $ref: '#/components/schemas/contentType'
               description: Type of content to which the user adds items/information
               example: EMOTION
+            isSystem:
+              type: boolean
+              description: |
+                Whether this is an official preloaded Otodama system emotion (cannot be edited or
+                deleted by users)
+              example: true
             createdAt:
               type: string
               format: date
               description: Date when the emotion was registered
               example: '2026-12-03'
-            users:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoUserSummary'
-            songs:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSongSummary'
-            spots:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSpotSummary'
-            podcasts:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoPodcastSummary'
-            notes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoNoteSummary'
-            routes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoRouteSummary'
         - $ref: '#/components/schemas/DtoEmotionIn'
 
     #----------------------------------------------------
@@ -1933,6 +1971,34 @@ components:
         - NOTE
         - SPOT
         - ROUTE
+      example: SPOT
+
+    EmotionHexColor:
+      type: [ 'string', 'null' ]
+      description: >
+        Predefined hexadecimal color code selected from the curated Otodama Wabi-Sabi pastel palette
+        (6 official system emotion colors + 10 additional colors for custom user emotions).
+      enum:
+        # 6 Official System Emotion Colors
+        - '#6FA8DC' # Serene Blue (Calm)
+        - '#9D85C4' # Soft Lavender (Nostalgia)
+        - '#F2A65A' # Warm Peach Orange (Euphoria)
+        - '#7BC47F' # Soft Leaf Green (Healing)
+        - '#4A5D78' # Muted Night Indigo (Mystery)
+        - '#E07A9A' # Dusty Rose Magenta (Inspiration)
+        # 10 Additional Curated Colors for Custom Emotions
+        - '#F4D35E' # Soft Sun Yellow (Joy / Gratitude)
+        - '#E07A5F' # Warm Terracotta Coral (Passion / Warmth)
+        - '#D66868' # Muted Crimson Red (Intensity / Release)
+        - '#F2B5C4' # Sakura Pink (Tenderness / Love)
+        - '#C39BD3' # Light Lilac (Daydream / Fantasy)
+        - '#6C7AC9' # Soft Indigo (Melancholy / Reflection)
+        - '#5CB8B2' # Water Turquoise (Freshness / Freedom)
+        - '#88B09A' # Matcha Sage Green (Peace / Zen)
+        - '#C8A97E' # Warm Sand Ochre (Home / Comfort)
+        - '#7F8C8D' # Mist Gray (Silence / Quiet Solitude)
+        - null
+      example: '#6FA8DC'
 
     #--------------------------
     # ERROR SCHEMAS (ErrorDto)
@@ -1949,7 +2015,6 @@ components:
           example: Validation Error
         errors:
           type: object
-          nullable: true
           additionalProperties:
             type: string
           description: Map of fields that failed validation and reasons
@@ -1969,7 +2034,6 @@ components:
           example: Resource not found
         errors:
           type: object
-          nullable: true
           additionalProperties:
             type: string
           description: Map containing details about the missing resource (or empty object)
@@ -1988,7 +2052,6 @@ components:
           example: The resource already exists
         errors:
           type: object
-          nullable: true
           additionalProperties:
             type: string
           description: Map of conflicting fields and reasons
@@ -2009,7 +2072,6 @@ components:
           example: Internal Server Error
         errors:
           type: object
-          nullable: true
           additionalProperties:
             type: string
           description: Map with technical error details (usually empty in production)
@@ -2076,7 +2138,7 @@ components:
   #----------------------------------------------------
   examples:
     # USERS
-    # --- POST /users RequestBody (IDA - DtoUserIn) ---
+    # --- POST /users RequestBody (IDA - DtoUserIn: email, password, userName, avatarUrl) ---
     ExamplePostUserInFull:
       summary: Full user registration (all fields)
       value:
@@ -2092,87 +2154,92 @@ components:
         password: "Otodama1234"
         userName: "Berto"
 
-    # --- POST /users (VUELTA - DtoUserOut) ---
+    # --- POST /users (VUELTA Ok 201- DtoUserOut: id, email, role, isActive, createdAt, userName, avatarUrl) ---
     ExamplePostUserOutFull:
       summary: Created user with all fields
       value:
         id: 1
-        email: "satiago@otodama.com"
-        userName: "Santiago"
-        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        email: "santiago@otodama.com"
         role: "USER_ROLE"
         isActive: true
         createdAt: "2026-12-06"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
 
     ExamplePostUserOutMinimal:
       summary: Created user with required fields only
       value:
         id: 2
         email: "berto@otodama.com"
-        userName: "Berto"
-        avatarUrl: null
         role: "USER_ROLE"
         isActive: true
         createdAt: "2026-12-06"
+        userName: "Berto"
+        avatarUrl: null
 
-    # --- GET /users (OUT all users) ---
+    # --- GET /users (OUT all users - DtoUserOut) ---
     ExampleGetUsersOut:
       summary: List with multiple users
       description: Standard response when registered users exist.
       value:
-        - id: 1     # Position [0]
-          userName: "Santiago"
+        - id: 1
           email: "santiago@otodama.com"
           role: "USER_ROLE"
           isActive: true
-          createdAd: "2026-03-12"
-        - id: 2     # Position [1]
-          userName: "Berto"
+          createdAt: "2026-03-12"
+          userName: "Santiago"
+          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        - id: 2
           email: "berto@otodama.com"
           role: "USER_ROLE"
           isActive: true
-          createdAd: "2025-12-03"
-        - id: 3       # Position [3]
-          userName: "Pluto"
+          createdAt: "2025-12-03"
+          userName: "Berto"
+          avatarUrl: null
+        - id: 3
           email: "pluto@otodama.com"
           role: "USER_ROLE"
           isActive: false
-          createdAd: "2026-12-06"
+          createdAt: "2026-12-06"
+          userName: "Pluto"
+          avatarUrl: null
+
     ExampleGetUsersOutEmpty:
       summary: Empty list
       description: Response when there are no users in the system.
       value: []
 
-      # --- GET /users{userId} ---
+    # --- GET /users/{userId} (DtoUserOut) ---
     ExampleGetUserWithAvatar:
       summary: Return user with id 1 (all fields)
-      description: Response when the user can all fields.
+      description: Response when the user has all fields populated.
       value:
         id: 1
-        email: "satiago@otodama.com"
-        userName: "Santiago"
-        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        email: "santiago@otodama.com"
         role: "USER_ROLE"
         isActive: true
         createdAt: "2026-12-06"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
 
     ExampleGetUserWithoutAvatar:
-      summary: Created user with required fields only
+      summary: Return user with id 2 (required fields only)
       value:
         id: 2
         email: "berto@otodama.com"
-        userName: "Berto"
-        avatarUrl: null
         role: "USER_ROLE"
         isActive: true
         createdAt: "2026-12-06"
+        userName: "Berto"
+        avatarUrl: null
 
-    # --- PUT /users RequestBody (IDA - DtoUserIn) ---
+    # --- PUT /users/{userId} RequestBody (IDA - DtoUserIn: email, password, userName, avatarUrl) ---
     ExamplePutUserInFull:
       summary: Update userName and avatar
       description: Updates both the username and the profile picture URL of an existing user.
       value:
         email: "santiago@updateotodama.com"
+        password: "Otodama1234"
         userName: "Santiago update"
         avatarUrl: "https://cdn.otodama.com/avatars/santiago2.jpg"
 
@@ -2181,21 +2248,22 @@ components:
       description: Updates the profile by setting the optional avatar URL.
       value:
         email: "berto@otodama.com"
+        password: "Otodama1234"
         userName: "Berto"
         avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
 
-      # --- PUT /users{userId} (VULTA DtoUserOut)
+    # --- PUT /users/{userId} (VUELTA - DtoUserOut) ---
     ExamplePutUserOutFull:
       summary: Update userName and avatar
       description: Updates both the username and the profile picture URL of an existing user.
       value:
         id: 1
         email: "santiago@updateotodama.com"
-        userName: "Santiago update"
-        avatarUrl: "https://cdn.otodama.com/avatars/santiago2.jpg"
         role: "USER_ROLE"
         isActive: true
         createdAt: "2026-12-06"
+        userName: "Santiago update"
+        avatarUrl: "https://cdn.otodama.com/avatars/santiago2.jpg"
 
     ExamplePutUserOutMinimal:
       summary: Update avatar
@@ -2203,13 +2271,13 @@ components:
       value:
         id: 2
         email: "berto@otodama.com"
-        userName: "Berto"
-        avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
         role: "USER_ROLE"
         isActive: true
         createdAt: "2026-12-06"
+        userName: "Berto"
+        avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
 
-      # --- DELETE / users/userId ---
+    # --- DELETE /users/{userId} ---
     ExampleDeleteActiveUser:
       summary: Delete standard user
       description: Deletes an existing user account by its ID.
@@ -2219,8 +2287,7 @@ components:
       description: Deletes a second existing user record.
       value: 2
 
-      # 400 Bad request (Validation Error)
-      # Users
+    # 400 Bad request (Validation Error) - Users
     ExampleBadRequestUsersFieldMissing:
       summary: Mandatory fields are missing
       description: Occurs when the client omits properties marked as required in the DTO.
@@ -2242,6 +2309,311 @@ components:
           - "Field 'password' must be at least 8 characters long"
           - "Field 'avatarUrl' must be a valid URI"
 
+    # EMOTIONS
+    # --- GET /emotions (DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    ExampleGetEmotionsBySystem:
+      summary: System default emotions only
+      description: |
+        Initial catalog preloaded by Otodama (all 6 official system emotions with `userId` set to `null`).
+      value:
+        - id: 1
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Calm"
+          hexColor: "#6FA8DC"
+          iconUrl: "https://cdn.otodama.com/icons/calm.svg"
+          description: "Serene mental peace and unhurried rhythm"
+          energyLevel: 2
+          isPositive: true
+          userId: null
+        - id: 2
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Nostalgia"
+          hexColor: "#9D85C4"
+          iconUrl: "https://cdn.otodama.com/icons/nostalgia.svg"
+          description: "Sweet memories and golden-hour longing"
+          energyLevel: 3
+          isPositive: false
+          userId: null
+        - id: 3
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Euphoria"
+          hexColor: "#F2A65A"
+          iconUrl: "https://cdn.otodama.com/icons/euphoria.svg"
+          description: "Warm joy, bright energy, and celebration"
+          energyLevel: 9
+          isPositive: true
+          userId: null
+        - id: 4
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Healing"
+          hexColor: "#7BC47F"
+          iconUrl: "https://cdn.otodama.com/icons/healing.svg"
+          description: "Nature, relief, and deep breathing"
+          energyLevel: 4
+          isPositive: true
+          userId: null
+        - id: 5
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Mystery"
+          hexColor: "#4A5D78"
+          iconUrl: "https://cdn.otodama.com/icons/mystery.svg"
+          description: "Quiet night alleys and intriguing atmospheres"
+          energyLevel: 5
+          isPositive: false
+          userId: null
+        - id: 6
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Inspiration"
+          hexColor: "#E07A9A"
+          iconUrl: "https://cdn.otodama.com/icons/inspiration.svg"
+          description: "Creative spark, art, and motivation"
+          energyLevel: 7
+          isPositive: true
+          userId: null
+
+    ExampleGetAllEmotionsUsersAndSystem:
+      summary: System emotions plus user-created emotions
+      description: |
+        Response when filtering with a valid `userId` and `isSystem=true` (returns official system emotions together with the user's custom emotions).
+      value:
+        - id: 1
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Calm"
+          hexColor: "#6FA8DC"
+          iconUrl: "https://cdn.otodama.com/icons/calm.svg"
+          description: "Serene mental peace and unhurried rhythm"
+          energyLevel: 2
+          isPositive: true
+          userId: null
+        - id: 2
+          contentType: "EMOTION"
+          isSystem: true
+          createdAt: "2026-12-01"
+          name: "Nostalgia"
+          hexColor: "#9D85C4"
+          iconUrl: "https://cdn.otodama.com/icons/nostalgia.svg"
+          description: "Sweet memories and golden-hour longing"
+          energyLevel: 3
+          isPositive: false
+          userId: null
+        - id: 7
+          contentType: "EMOTION"
+          isSystem: false
+          createdAt: "2026-12-06"
+          name: "Autumn Rain"
+          hexColor: "#5CB8B2"
+          iconUrl: null
+          description: "Peaceful feeling of walking through wet streets with lo-fi music"
+          energyLevel: 3
+          isPositive: true
+          userId: 2
+        - id: 8
+          contentType: "EMOTION"
+          isSystem: false
+          createdAt: "2026-12-07"
+          name: "Peace"
+          hexColor: "#88B09A"
+          iconUrl: "https://cdn.otodama.com/icons/peace.svg"
+          description: "Peaceful feeling after finishing a long day"
+          energyLevel: 10
+          isPositive: true
+          userId: 2
+        - id: 9
+          contentType: "EMOTION"
+          isSystem: false
+          createdAt: "2026-12-04"
+          name: "Comfort"
+          hexColor: "#C8A97E"
+          iconUrl: "https://cdn.otodama.com/icons/comfort.svg"
+          description: "Quiet appreciation when arriving home"
+          energyLevel: 8
+          isPositive: true
+          userId: 2
+
+    ExampleGetEmotionsEmpty:
+      summary: Empty emotion list
+      description: |
+        Response when filtering with `isSystem=false` for a user (`userId`) who has not created any custom emotions yet, or when no emotions match the query filters.
+      value: []
+
+    # --- POST /emotions (RequestBody - DtoEmotionIn: name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    ExamplePostEmotionInFull:
+      summary: Create custom emotion with all fields
+      description: |
+        Request body with all required and optional fields populated using an official Otodama pastel color.
+      value:
+        name: "Golden Gratitude"
+        hexColor: "#F4D35E"
+        iconUrl: "https://cdn.otodama.com/icons/gratitude.svg"
+        description: "Quiet appreciation after finishing a long hike"
+        energyLevel: 6
+        isPositive: true
+        userId: 2
+
+    ExamplePostEmotionInMinimal:
+      summary: Create custom emotion with minimal fields
+      description: |
+        Request body omitting optional visual fields (`hexColor` and `iconUrl` set to `null`).
+      value:
+        name: "Autumn Rain"
+        hexColor: null
+        iconUrl: null
+        description: "Peaceful feeling of walking through wet streets with lo-fi music"
+        energyLevel: 3
+        isPositive: true
+        userId: 3
+
+    # --- POST /emotions (Response 201 Created - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    ExamplePostEmotionOutFull:
+      summary: Created emotion with all fields
+      description: |
+        201 Created response returning the persisted custom emotion (`isSystem` is always `false` for user-created emotions).
+      value:
+        id: 8
+        contentType: "EMOTION"
+        isSystem: false
+        createdAt: "2026-12-03"
+        name: "Golden Gratitude"
+        hexColor: "#F4D35E"
+        iconUrl: "https://cdn.otodama.com/icons/gratitude.svg"
+        description: "Quiet appreciation after finishing a long hike"
+        energyLevel: 6
+        isPositive: true
+        userId: 2
+
+    ExamplePostEmotionOutMinimal:
+      summary: Created emotion with minimal fields
+      description: |
+        201 Created response returning the persisted custom emotion when optional visual fields were omitted.
+      value:
+        id: 9
+        contentType: "EMOTION"
+        isSystem: false
+        createdAt: "2026-12-03"
+        name: "Autumn Rain"
+        hexColor: null
+        iconUrl: null
+        description: "Peaceful feeling of walking through wet streets with lo-fi music"
+        energyLevel: 3
+        isPositive: true
+        userId: 3
+
+    # --- PUT /emotions/{emotionId} (RequestBody - DtoEmotionIn: name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    ExamplePutEmotionInFull:
+      summary: Update custom emotion with all fields
+      description: |
+        Request body updating all fields of an existing user-created emotion (`isSystem: false`).
+      value:
+        name: "Golden Sunset Gratitude"
+        hexColor: "#E07A5F"
+        iconUrl: "https://cdn.otodama.com/icons/sunset-gratitude.svg"
+        description: "Warm gratitude while watching the sunset after a long hike"
+        energyLevel: 7
+        isPositive: true
+        userId: 2
+
+    ExamplePutEmotionInMinimal:
+      summary: Update custom emotion with minimal fields
+      description: |
+        Request body updating a user-created emotion while keeping optional `iconUrl` as `null`.
+      value:
+        name: "Autumn Rain"
+        hexColor: "#5CB8B2"
+        iconUrl: null
+        description: "Cozy feeling of walking through wet streets with lo-fi music"
+        energyLevel: 4
+        isPositive: true
+        userId: 3
+
+    # --- PUT /emotions/{emotionId} (Response 200 OK - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    ExamplePutEmotionOutFull:
+      summary: Updated emotion with all fields
+      description: |
+        200 OK response returning the updated custom emotion with all fields populated.
+      value:
+        id: 8
+        contentType: "EMOTION"
+        isSystem: false
+        createdAt: "2026-12-03"
+        name: "Golden Sunset Gratitude"
+        hexColor: "#E07A5F"
+        iconUrl: "https://cdn.otodama.com/icons/sunset-gratitude.svg"
+        description: "Warm gratitude while watching the sunset after a long hike"
+        energyLevel: 7
+        isPositive: true
+        userId: 2
+
+    ExamplePutEmotionOutMinimal:
+      summary: Updated emotion with minimal fields
+      description: |
+        200 OK response returning the updated custom emotion when optional `iconUrl` remains `null`.
+      value:
+        id: 7
+        contentType: "EMOTION"
+        isSystem: false
+        createdAt: "2026-12-06"
+        name: "Autumn Rain"
+        hexColor: "#5CB8B2"
+        iconUrl: null
+        description: "Cozy feeling of walking through wet streets with lo-fi music"
+        energyLevel: 4
+        isPositive: true
+        userId: 3
+
+    # --- 409 Conflict - Emotions (PUT & DELETE) ---
+    ExampleConflictEmotionDuplicateName:
+      summary: Emotion name already exists
+      description: |
+        Occurs when attempting to update an emotion using a `name` that already belongs to another emotion.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          name: "An emotion with the name 'Calm' already exists"
+
+    ExampleConflictSystemEmotionUpdate:
+      summary: System emotion cannot be modified
+      description: |
+        Occurs when attempting to update an official Otodama system emotion (`isSystem: true`, e.g., ID 1 Calm).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isSystem: "Official system emotions (isSystem=true) cannot be modified"
+
+    ExampleConflictSystemEmotionDelete:
+      summary: System emotion cannot be deleted
+      description: |
+        Occurs when attempting to delete an official Otodama system emotion (`isSystem: true`, e.g., ID 3 Euphoria).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isSystem: "Official system emotions (isSystem=true) cannot be deleted"
+
+    ExampleConflictEmotionInUse:
+      summary: Emotion is referenced by other records
+      description: |
+        Occurs when attempting to delete a custom emotion (`isSystem: false`, e.g., ID 7 Autumn Rain) that is still linked to existing songs, spots, podcasts, notes, or routes.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          emotionId: "Cannot delete emotion with ID 7 because it is currently referenced by existing songs, spots, or routes"
 
     # ERROR
     # 400 Bad Request: Validation error
