@@ -27,7 +27,13 @@ paths:
   # USERS
   /users:
     get:
-      summary: Returns a list of all application users.
+      summary: Returns a list off all application  users.
+      description: > 
+        Returns a list of all application users.
+        **Note:** This endpoint will only be used if an **administration** 
+        panel is developed for the **Otodama** application.
+        Its use is contingent upon the implementation of such a panel and is not
+        part of the mobile application's functional workflow.
       tags:
         - Users
       responses:
@@ -39,9 +45,13 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoUserOut'
+              examples:
+                getUsers:
+                  $ref: "#/components/examples/ExampleGetUsersOut"
+                getUsersEmpty:
+                  $ref: "#/components/examples/ExampleGetUsersOutEmpty"
         '500':
           $ref: '#/components/responses/InternalServerError'
-
     post:
       summary: Register a new user
       tags:
@@ -53,6 +63,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoUserIn'
+            examples:
+              fullUser:
+                $ref: '#/components/examples/ExamplePostUserInFull'
+              minimalUser:
+                $ref: '#/components/examples/ExamplePostUserInMinimal'
       responses:
         '201':
           description: User created successfully
@@ -60,27 +75,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
+              examples:
+                fullUserCreated:
+                  $ref: '#/components/examples/ExamplePostUserOutFull'
+                minimalUserCreated:
+                  $ref: '#/components/examples/ExamplePostUserOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                userFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestUsersFieldMissing'
+                userInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestUsersInvalidFormat'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /users/{userId}:
+    parameters:
+      - in: path
+        name: userId
+        schema:
+          type: integer
+          minium: 1
+        required: true
+        description: Unique identifies of the user
+        examples:
+          userId1:
+            summary: user 1
+            value: 1
+          userId2:
+            summary: user 2
+            value: 2
     get:
-      summary: Get user by ID
+      summary: Return user by ID
       tags:
         - Users
-      parameters:
-        - name: userId
-          in: path
-          description: Unique identifier of the user
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '200':
           description: User retrieved successfully
@@ -88,6 +123,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
+              examples:
+                deleteActiveUser:
+                  $ref: "#/components/examples/ExampleDeleteActiveUser"
+                deleteSecondUser:
+                  $ref: "#/components/examples/ExampleDeleteSecondUser"
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -100,15 +140,6 @@ paths:
       description: Updates the profile information of an existing user
       tags:
         - Users
-      parameters:
-        - name: userId
-          in: path
-          description: Unique ID of the user to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
         description: Update user profile data
         required: true
@@ -116,6 +147,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoUserIn'
+            examples:
+              fullUser:
+                $ref: '#/components/examples/ExamplePutUserInFull'
+              minimalUser:
+                $ref: '#/components/examples/ExamplePutUserInMinimal'
       responses:
         '200':
           description: User updated successfully
@@ -123,6 +159,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
+              examples:
+                fullUserCreated:
+                  $ref: '#/components/examples/ExamplePutUserOutFull'
+                minimalUserCreated:
+                  $ref: '#/components/examples/ExamplePutUserOutMinimal'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -137,20 +178,11 @@ paths:
       description: Deletes a user profile by ID
       tags:
         - Users
-      parameters:
-        - name: userId
-          in: path
-          description: Unique ID of the user to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: User deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -195,7 +227,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -223,7 +255,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #/components/responses/BadRequest''
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -258,7 +290,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoEmotionOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -284,7 +316,7 @@ paths:
         '204':
           description: Emotion deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -329,7 +361,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -357,7 +389,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -392,7 +424,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: # '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -418,7 +450,7 @@ paths:
         '204':
           description: Song deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -463,7 +495,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: # '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -491,7 +523,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:  #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -526,7 +558,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -552,7 +584,7 @@ paths:
         '204':
           description: Spot deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -597,7 +629,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -625,7 +657,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: # '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -660,7 +692,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:  #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -686,7 +718,7 @@ paths:
         '204':
           description: Podcast deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -731,7 +763,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:  #'#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -759,7 +791,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: # '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -794,7 +826,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: # '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -820,7 +852,7 @@ paths:
         '204':
           description: Note deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -865,7 +897,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:  #'#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -893,7 +925,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:  #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -928,7 +960,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref:  #'#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -954,7 +986,7 @@ paths:
         '204':
           description: Route deleted successfully
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: # '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -962,93 +994,91 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+
+# COMPONENTS
 components:
   schemas:
     #----------------------------------------------------
     # USERS
     #----------------------------------------------------
-    DtoUserBase:
+    DtoUserRegister:
       type: object
-      description: Shared user profile fields (excluding credentials and server-generated fields)
+      description: Registration credentials
       required:
-        - userName
         - email
+        - password
       properties:
-        userName:
-          type: string
-          minLength: 3
-          maxLength: 50
-          description: >
-            A custom username assigned to the profile by the user.
-            **It must be unique**; if another record with this name already exists,
-            the API will return a **409 Conflict** response (`Conflict` schema).
-          example: Santiago
-        email:
-          type: string
-          format: email
-          minLength: 5
-          maxLength: 100
-          description: >
-            User email. A custom email assigned to the profile by the user.
-            **It must be unique**; if another record with this email already exists,
-            the API will return a **409 Conflict** response (`Conflict` schema).
-          example: santi@otodama.com
-        role:
-          type: string
-          minLength: 5
-          maxLength: 20
-          description: User role
-          example: ROLE_USER
-        followersCount:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Number of user followers
-          example: 3
-        isActive:
-          type: boolean
-          default: true
-          description: Whether the user account is active
-          example: true
-        avatarUrl:
-          type: ['string', 'null']
-          format: uri
-          maxLength: 255
-          description: Public URL of the user avatar image
-          example: https://cdn.otodama.com/avatars/golfoBerto.png
+       email:
+         type: string
+         format: email
+         minLength: 5
+         maxLength: 100
+         description: >
+           User email. A custom email assigned to the profile by the user.
+           **It must be unique**; if another record with this email already exists,
+           the API will return a **409 Conflict** response (`Conflict` schema).
+         example: santi@otodama.com
+       password:
+         type: string
+         format: password
+         minLength: 8
+         maxLength: 250
+         description: User password (never returned in output DTOs)
+         example: Otodama1234
+
+    DtoUserProfile:
+       type: object
+       description: Shared user profile fields
+       required:
+         - userName
+       properties:
+         userName:
+           type: string
+           minLength: 3
+           maxLength: 50
+           description: >
+             A custom username assigned to the profile by the user.
+             **It must be unique**; if another record with this name already exists,
+             the API will return a **409 Conflict** response (`Conflict` schema).
+           example: Santiago
+         avatarUrl:
+           type: [ 'string', 'null' ]
+           format: uri
+           maxLength: 255
+           description: Public URL of the user avatar image
+           example: https://cdn.otodama.com/avatars/golfoBerto.png
 
     DtoUserIn:
       allOf:
-        - $ref: '#/components/schemas/DtoUserBase'
-        - type: object
-          description: User registration / update input data
-          required:
-            - password
-          properties:
-            password:
-              type: string
-              format: password
-              minLength: 8
-              maxLength: 250
-              description: User password (never returned in output DTOs)
-              example: Otodama1234
+        - $ref: '#/components/schemas/DtoUserRegister'
+        - $ref: '#/components/schemas/DtoUserProfile'
 
     DtoUserOut:
       allOf:
         - type: object
-          description: Complete public user data returned by API (with ID and createdAt, without password)
+          description: User registration / update input data
+          required:
+            - id
           properties:
             id:
-              type: integer
+              type: number
               format: int64
-              description: Unique user ID
+              description: Unique UserID
               example: 3
+            email:
+              type: string
+              description: user email
+              example: santiago@otodama.com
+            role:
+              type: string
+              description: User role
+              example: "USER_ROLE"
             createdAt:
               type: string
               format: date
-              description: Date when the user was registered
+              description: Date when the emotion was registered
               example: '2026-12-03'
-        - $ref: '#/components/schemas/DtoUserBase'
+        - $ref: '#/components/schemas/DtoUserProfile'
 
     #----------------------------------------------------
     # EMOTIONS
@@ -1918,7 +1948,8 @@ components:
           type: string
           example: Validation Error
         errors:
-          type: ['object', 'null']
+          type: object
+          nullable: true
           additionalProperties:
             type: string
           description: Map of fields that failed validation and reasons
@@ -1937,9 +1968,13 @@ components:
           type: string
           example: Resource not found
         errors:
-          type: ['object', 'null']
+          type: object
+          nullable: true
           additionalProperties:
             type: string
+          description: Map containing details about the missing resource (or empty object)
+          example:
+            id: The requested resource ID does not exist
 
     Conflict:
       type: object
@@ -1952,9 +1987,13 @@ components:
           type: string
           example: The resource already exists
         errors:
-          type: ['object', 'null']
+          type: object
+          nullable: true
           additionalProperties:
             type: string
+          description: Map of conflicting fields and reasons
+          example:
+            userName: A resource already exists
 
     InternalServerError:
       type: object
@@ -1962,25 +2001,37 @@ components:
       properties:
         errorCode:
           type: integer
+          format: int64
+          description: Http status code
           example: 500
         errorMessage:
           type: string
           example: Internal Server Error
         errors:
-          type: ['object', 'null']
+          type: object
+          nullable: true
           additionalProperties:
             type: string
+          description: Map with technical error details (usually empty in production)
+          example:
+            server: An unexpected error occurred while processing the request
+
 
   #----------------------------------------------------
   # REUSABLE RESPONSES (components/responses)
   #----------------------------------------------------
   responses:
     BadRequest:
-      description: Validation error in submitted data
+      description: Parameter validation
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/BadRequest'
+          examples:
+            invalidDataType:
+             $ref: '#/components/examples/InvalidDataType'
+            invalidIdValue:
+              $ref: '#/components/examples/InvalidIdValue'
 
     NotFound:
       description: The requested resource was not found
@@ -1988,6 +2039,11 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/NotFound'
+          examples:
+            nonExistentResourceId:
+              $ref: '#/components/examples/NonExistentResourceId'
+            deletedResource:
+              $ref: '#/components/examples/DeletedResource'
 
     Conflict:
       description: The resource already exists or conflicts with existing data
@@ -1995,6 +2051,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Conflict'
+          examples:
+            duplicateResource:
+             $ref: '#/components/examples/DuplicateResource'
+            invalidResourceState:
+              $ref: '#/components/examples/InvalidResourceState'
+
 
     InternalServerError:
       description: Internal Server Error
@@ -2002,3 +2064,257 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/InternalServerError'
+          examples:
+            databaseError:
+              $ref: '#/components/examples/ExampleInternalError1'
+            unhandledException:
+              $ref: '#/components/examples/ExampleInternalError2'
+
+
+  #----------------------------------------------------
+  # EXAMPLES (components/examples)
+  #----------------------------------------------------
+  examples:
+    # USERS
+    # --- POST /users RequestBody (IDA - DtoUserIn) ---
+    ExamplePostUserInFull:
+      summary: Full user registration (all fields)
+      value:
+        email: "santiago@otodama.com"
+        password: "Otodama1234"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+
+    ExamplePostUserInMinimal:
+      summary: Minimal user registration (required fields only)
+      value:
+        email: "berto@otodama.com"
+        password: "Otodama1234"
+        userName: "Berto"
+
+    # --- POST /users (VUELTA - DtoUserOut) ---
+    ExamplePostUserOutFull:
+      summary: Created user with all fields
+      value:
+        id: 1
+        email: "satiago@otodama.com"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+
+    ExamplePostUserOutMinimal:
+      summary: Created user with required fields only
+      value:
+        id: 2
+        email: "berto@otodama.com"
+        userName: "Berto"
+        avatarUrl: null
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+
+    # --- GET /users (OUT all users) ---
+    ExampleGetUsersOut:
+      summary: List with multiple users
+      description: Standard response when registered users exist.
+      value:
+        - id: 1     # Position [0]
+          userName: "Santiago"
+          email: "santiago@otodama.com"
+          role: "USER_ROLE"
+          isActive: true
+          createdAd: "2026-03-12"
+        - id: 2     # Position [1]
+          userName: "Berto"
+          email: "berto@otodama.com"
+          role: "USER_ROLE"
+          isActive: true
+          createdAd: "2025-12-03"
+        - id: 3       # Position [3]
+          userName: "Pluto"
+          email: "pluto@otodama.com"
+          role: "USER_ROLE"
+          isActive: false
+          createdAd: "2026-12-06"
+    ExampleGetUsersOutEmpty:
+      summary: Empty list
+      description: Response when there are no users in the system.
+      value: []
+
+      # --- GET /users{userId} ---
+    ExampleGetUserWithAvatar:
+      summary: Return user with id 1 (all fields)
+      description: Response when the user can all fields.
+      value:
+        id: 1
+        email: "satiago@otodama.com"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+
+    ExampleGetUserWithoutAvatar:
+      summary: Created user with required fields only
+      value:
+        id: 2
+        email: "berto@otodama.com"
+        userName: "Berto"
+        avatarUrl: null
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+
+    # --- PUT /users RequestBody (IDA - DtoUserIn) ---
+    ExamplePutUserInFull:
+      summary: Update userName and avatar
+      description: Updates both the username and the profile picture URL of an existing user.
+      value:
+        email: "santiago@updateotodama.com"
+        userName: "Santiago update"
+        avatarUrl: "https://cdn.otodama.com/avatars/santiago2.jpg"
+
+    ExamplePutUserInMinimal:
+      summary: Update avatar
+      description: Updates the profile by setting the optional avatar URL.
+      value:
+        email: "berto@otodama.com"
+        userName: "Berto"
+        avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+
+      # --- PUT /users{userId} (VULTA DtoUserOut)
+    ExamplePutUserOutFull:
+      summary: Update userName and avatar
+      description: Updates both the username and the profile picture URL of an existing user.
+      value:
+        id: 1
+        email: "santiago@updateotodama.com"
+        userName: "Santiago update"
+        avatarUrl: "https://cdn.otodama.com/avatars/santiago2.jpg"
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+
+    ExamplePutUserOutMinimal:
+      summary: Update avatar
+      description: Updates the profile by setting the optional avatar URL.
+      value:
+        id: 2
+        email: "berto@otodama.com"
+        userName: "Berto"
+        avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+
+      # --- DELETE / users/userId ---
+    ExampleDeleteActiveUser:
+      summary: Delete standard user
+      description: Deletes an existing user account by its ID.
+      value: 1
+    ExampleDeleteSecondUser:
+      summary: Delete another user
+      description: Deletes a second existing user record.
+      value: 2
+
+      # 400 Bad request (Validation Error)
+      # Users
+    ExampleBadRequestUsersFieldMissing:
+      summary: Mandatory fields are missing
+      description: Occurs when the client omits properties marked as required in the DTO.
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          - "Field 'userName' is required"
+          - "Field 'password' is required"
+
+    ExampleBadRequestUsersInvalidFormat:
+      summary: Invalid formats or lengths
+      description: Occurs when data does not meet minimum length or format constraints.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          - "Field 'userName' must be between 3 and 50 characters"
+          - "Field 'password' must be at least 8 characters long"
+          - "Field 'avatarUrl' must be a valid URI"
+
+
+    # ERROR
+    # 400 Bad Request: Validation error
+    InvalidDataType:
+      summary: Non-numeric data type
+      description: Occurs when text or special characters are submitted instead of an integer.
+      value:
+        errorCode: 400
+        errorMessage: "Bad Request"
+        errors:
+          - "Parameter 'Id' must be a valid integer"
+    InvalidIdValue:
+      summary: ID value out of range
+      description: Occurs when the submitted number is zero or negative.
+      value:
+        errorCode: 400
+        errorMessage: "Bad Request"
+        errors:
+          - "Parameter 'Id' must be a positive integer greater than 0"
+
+    # 404 The resource Not found
+    NonExistentResourceId:
+      summary: Non-existent resource ID
+      description: Occurs when requesting a resource using an identifier that does not exist in the system.
+      value:
+        errorCode: 404
+        errorMessage: "Not Found"
+        errors:
+          - "The requested resource with ID 9999 was not found"
+    DeletedResource:
+      summary: Deleted resource
+      description: Occurs when trying to access a resource that has been previously removed or deleted.
+      value:
+        errorCode: 404
+        errorMessage: "Not Found"
+        errors:
+          - "The requested resource no longer exists or has been deleted"
+
+    # 409 The resource already exists or conflicts with existing data
+    DuplicateResource:
+      summary: Duplicate resource or identifier
+      description: Occurs when an attempt is made to create or update a record with a unique value that already exists in the system.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          - "A resource with the provided unique identifier already exists"
+    InvalidResourceState:
+      summary: Conflict with the current state of the resource
+      description: Occurs when the operation conflicts with business rules or the current state of the data.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          - "The operation cannot be completed due to the current state of the resource"
+
+
+    # 500 Internal server error
+    ExampleInternalError1:
+      summary: Database connection error
+      description: Occurs when the server loses its connection to the database engine
+      value:
+        errorCode: 500
+        errorMessage: "Internal Server Error"
+        errors:
+          - "Database connection timeout after 5000ms"
+    ExampleInternalError2:
+      summary: Unhandled exception on the server
+      description: Occurs when an internal service fails or an unexpected runtime error happens.
+      value:
+        errorCode: 500
+        errorMessage: "Internal Server Error"
+        errors:
+          - "Unexpected null pointer exception while processing request"
+          - "contact system administrator with trace ID: req-98765"
+
