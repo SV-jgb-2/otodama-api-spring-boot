@@ -195,15 +195,25 @@ paths:
     get:
       summary: Returns a list of emotions (optionally filtered).
       description: |
-        Returns available emotions in **Otodama**, including:
-        - The **6 default system emotions** preloaded with their official pastel palette (`Calm`, `Nostalgia`,
-          `Euphoria`, `Healing`, `Mystery`, `Inspiration`), identified by `userId: null` (`isSystem: true`).
-        - **Custom emotions** created by users (`userId != null`, `isSystem: false`).
-        
-        Supports optional query filters (`userId`, `isSystem`, `isPositive`):
-        - Without filters: returns all emotions in the system.
-        - `?userId=1&isSystem=true`: returns user 1's custom emotions plus the 6 official system emotions.
-        - `?isSystem=true`: returns only the 6 official system emotions.
+        Returns the emotions available in **Otodama**, supporting optional query filters 
+        (`userId`, `includeSystem`, `isPositive`, and `allEmotions`).
+
+        The endpoint supports the following use cases:
+
+        - **System emotions only:** Returns the 6 official system emotions (`userId: null`, `isSystem: true`, `isPositive == null`).
+        - **User and system emotions:** Returns custom emotions created by the authenticated user 
+        (`userId != null`, `includeSystem: true`) along with the 6 official system emotions.
+        - **User-created custom emotions only:** (`userId != null`, `includeSystem: false`, `isPositive == null`) Returns only the 
+        custom emotions created by the authenticated user.
+        - **No emotions:** Returns an empty list (`userId == null`, `includeSystem: false`, `isPositive == null`).
+        - **Only positives emotions** Return only the positive emotions or negative emotions.
+        (`userId != null`, `includeSystem: false/true/null`, `isPositive == true/false`) 
+        - **All emotions:** Returns all emotions existing in the system, regardless of ownership, 
+        when `allEmotions=true` is specified.
+
+        **Note:** The `allEmotions` filter is intended exclusively for a potential administration panel 
+        for the **Otodama** application. Its use depends on the implementation of such a panel and falls
+        outside the scope of the mobile application's functional workflow.
       tags:
         - Emotions
       parameters:
@@ -220,10 +230,10 @@ paths:
               summary: Custom emotions of user 1
               value: 1
             user2:
-              summary: Custom emotions of user 2
-              value: 2
+              summary: User ID equal to null
+              value: null
         - in: query
-          name: isSystem
+          name: includeSystem
           required: false
           description: Whether to include official Otodama system emotions
           schema:
@@ -235,19 +245,6 @@ paths:
               value: true
             excludeSystem:
               summary: Exclude official system emotions
-              value: false
-        - in: query
-          name: isPositive
-          required: false
-          description: Filter emotions by positive (`true`) or reflective/melancholic (`false`) mood
-          schema:
-            type: boolean
-          examples:
-            positiveOnly:
-              summary: Positive emotions only
-              value: true
-            reflectiveOnly:
-              summary: Reflective/melancholic emotions only
               value: false
       responses:
         '200':
@@ -300,7 +297,16 @@ paths:
                 minimalEmotion:
                   $ref: '#/components/examples/ExamplePostEmotionOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                emotionFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestEmotionsFieldMissing'
+                emotionInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestEmotionsInvalidFormat'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -323,6 +329,33 @@ paths:
           customEmotion8:
             summary: Custom emotion ID 8 (Golden Gratitude)
             value: 8
+    get:
+      summary: Return emotion by ID
+      description: |
+        Returns the full details of a single emotion (`DtoEmotionOut`) by its unique `emotionId`.
+        Works for both official preloaded system emotions (`isSystem: true`) and custom user-created
+        emotions (`isSystem: false`, e.g., to prefill the edit form in Android).
+      tags:
+        - Emotions
+      responses:
+        '200':
+          description: Emotion retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoEmotionOut'
+              examples:
+                systemEmotion:
+                  $ref: '#/components/examples/ExampleGetEmotionByIdSystem'
+                customEmotion:
+                  $ref: '#/components/examples/ExampleGetEmotionByIdCustom'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
     put:
       summary: Update an existing custom emotion
       description: |
@@ -405,7 +438,17 @@ paths:
   # SONGS
   /songs:
     get:
-      summary: Returns a list of all application songs.
+      summary: Returns a list of all public community songs
+      description: |
+        Returns all public songs (`isPublic: true`) shared across **Otodama** by any user.
+
+        - **Public visibility rule:** Private songs (`isPublic: false`, saved inside each user's personal
+          *Kakurega*) are automatically excluded by the server.
+        - **Empty state:** Returns an empty array `[]` when no public songs have been published yet.
+
+        **Note (Scalability):** In a future production iteration, this endpoint is designed to support
+        pagination (`page`, `size`) and work together with geo-filtered spots (`/spots`) so the map
+        only loads songs for visible spots instead of the entire global catalog.
       tags:
         - Songs
       responses:
@@ -417,6 +460,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoSongOut'
+              examples:
+                allSongs:
+                  $ref: '#/components/examples/ExampleGetAllSongs'
+                emptySongs:
+                  $ref: '#/components/examples/ExampleGetSongsEmpty'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -431,6 +479,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSongIn'
+            examples:
+              fullSong:
+                $ref: '#/components/examples/ExamplePostSongInFull'
+              minimalSong:
+                $ref: '#/components/examples/ExamplePostSongInMinimal'
       responses:
         '201':
           description: Song created successfully
@@ -438,27 +491,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
+              examples:
+                fullSong:
+                  $ref: '#/components/examples/ExamplePostSongOutFull'
+                minimalSong:
+                  $ref: '#/components/examples/ExamplePostSongOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted song data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                songFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestSongsFieldMissing'
+                songInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestSongsInvalidFormat'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /songs/{songId}:
+    parameters:
+      - name: songId
+        in: path
+        description: Unique identifier of the song
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        examples:
+          songId1:
+            summary: Song ID 1 (Fan de ti)
+            value: 1
+          songId3:
+            summary: Song ID 3 (Amasijo de huesos)
+            value: 3
     get:
       summary: Get song by ID
       tags:
         - Songs
-      parameters:
-        - name: songId
-          in: path
-          description: Unique identifier of the song
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '200':
           description: Song retrieved successfully
@@ -475,25 +549,25 @@ paths:
 
     put:
       summary: Update an existing song
-      description: Updates the information of an existing song
+      description: |
+        Updates the metadata, custom name, emotion, visibility (`isPublic`), or map spot of an existing song.
+        The operation is rejected with `409 Conflict` if:
+        - The request attempts to reassign the song to a different owner (`userId` cannot be changed).
+        - The request attempts to set `isPublic: false` while the song is featured in an active public Sound Route (`Route`).
       tags:
         - Songs
-      parameters:
-        - name: songId
-          in: path
-          description: Unique ID of the song to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
-        description: Update song data
+        description: Updated song data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSongIn'
+            examples:
+              fullSong:
+                $ref: '#/components/examples/ExamplePutSongInFull'
+              minimalSong:
+                $ref: '#/components/examples/ExamplePutSongInMinimal'
       responses:
         '200':
           description: Song updated successfully
@@ -501,29 +575,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
+              examples:
+                fullSongUpdated:
+                  $ref: '#/components/examples/ExamplePutSongOutFull'
+                minimalSongUpdated:
+                  $ref: '#/components/examples/ExamplePutSongOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted song data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                songFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestSongsFieldMissing'
+                songInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestSongsInvalidFormat'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with song ownership or active Sound Route rules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                ownerChangeNotAllowed:
+                  $ref: '#/components/examples/ExampleConflictSongOwnerChange'
+                privateSongInActiveRoute:
+                  $ref: '#/components/examples/ExampleConflictSongPrivateInRoute'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     delete:
       summary: Delete an existing song
-      description: Deletes a song by ID
+      description: |
+        Deletes a song by its unique `songId` (its link with `spots` in the join table is removed automatically).
+        Deletion is rejected with `409 Conflict` (`ON DELETE RESTRICT`) if:
+        - The song is currently part of an active Sound Route (`Route`).
+        - The song still has community Notes (*Tanzaku*) attached to it (`note.songId`).
       tags:
         - Songs
-      parameters:
-        - name: songId
-          in: path
-          description: Unique ID of the song to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: Song deleted successfully
@@ -532,9 +624,112 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Song cannot be deleted because it is still referenced by active routes or notes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                songInActiveRoute:
+                  $ref: '#/components/examples/ExampleConflictSongInRoute'
+                songHasAttachedNotes:
+                  $ref: '#/components/examples/ExampleConflictSongHasNotes'
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /users/{userId}/songs:
+    get:
+      summary: Get songs by User
+      description: |
+        Returns the songs saved by a specific user (`userId`) in **Otodama**, supporting optional
+        query filters (`artistName`, `emotionId`, and `spotId`).
+
+        The endpoint supports the following use cases:
+
+        - **All user songs (Kakurega):** Without query parameters, returns every song saved by the
+          user (both public songs anchored to the map and private songs with `isPublic: false`).
+        - **Filter by artist (`?artistName=Sidecars`):** Returns only the user's songs matching the
+          specified artist name.
+        - **Filter by emotion (`?emotionId=4`):** Returns only the user's songs linked to a specific
+          emotion (*Kokoro*), such as `4` (`Healing`).
+        - **Filter by spot (`?spotId=3`):** Returns only the user's songs anchored to a specific map
+          spot (*Ibasho*).
+        - **Combined filters:** Parameters can be combined (e.g., `?artistName=Sidecars&emotionId=4`)
+          to narrow results. Returns an empty array `[]` when no songs match the criteria.
+
+        **Note (Scalability & Visibility):** Scoping queries by `userId` and optional filters avoids
+        loading the entire global song catalog at once. In a future production iteration, this endpoint
+        is designed to be extended with pagination (`page`, `size`) and public-profile visibility rules
+        (`isPublic: true` when viewed by another user).
+      tags:
+        - Songs
+      parameters:
+        - name: userId
+          in: path
+          description: Identify the owner of the songs
+          required: true
+          schema:
+            type: integer
+            format: int64
+          examples:
+            userId1:
+              value: 3
+            userId2:
+              value: 2
+        - name: artistName
+          in: query
+          description: Search for songs by artist name
+          required: false
+          schema:
+            type: string
+          examples:
+            artistName1:
+              value: Sidecars
+            artistName2:
+              value: Rosalia
+        - name: emotionId
+          in: query
+          description: Search for songs by type of emotion
+          required: false
+          schema:
+            type: integer
+            format: int64
+          examples:
+            idEmotion1:
+              value: 4
+            idEmotion2:
+              value: 9
+        - name: spotId
+          in: query
+          description: Search for songs by spot
+          required: false
+          schema:
+            type: integer
+            format: int64
+          examples:
+            idSpot1:
+              value: 3
+            idSpot2:
+              value: 2
+      responses:
+        '200':
+          description: Return list of songs by User
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoSongOut'
+              examples:
+                getAllSongsByUser:
+                  $ref: '#/components/examples/ExampleGetAllSongsByUser'
+                getQuerySongsEmotion:
+                  $ref: '#/components/examples/ExampleGetQuerySongsEmotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 
   # SPOTS
   /spots:
@@ -1086,45 +1281,45 @@ components:
         - email
         - password
       properties:
-       email:
-         type: string
-         format: email
-         minLength: 5
-         maxLength: 100
-         description: >
-           User email. A custom email assigned to the profile by the user.
-           **It must be unique**; if another record with this email already exists,
-           the API will return a **409 Conflict** response (`Conflict` schema).
-         example: santi@otodama.com
-       password:
-         type: string
-         format: password
-         minLength: 8
-         maxLength: 250
-         description: User password (never returned in output DTOs)
-         example: Otodama1234
+        email:
+          type: string
+          format: email
+          minLength: 5
+          maxLength: 100
+          description: >
+            User email. A custom email assigned to the profile by the user.
+            **It must be unique**; if another record with this email already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: santi@otodama.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 250
+          description: User password (never returned in output DTOs)
+          example: Otodama1234
 
     DtoUserProfile:
-       type: object
-       description: Shared user profile fields
-       required:
-         - userName
-       properties:
-         userName:
-           type: string
-           minLength: 3
-           maxLength: 50
-           description: >
-             A custom username assigned to the profile by the user.
-             **It must be unique**; if another record with this name already exists,
-             the API will return a **409 Conflict** response (`Conflict` schema).
-           example: Santiago
-         avatarUrl:
-           type: [ 'string', 'null' ]
-           format: uri
-           maxLength: 255
-           description: Public URL of the user avatar image
-           example: https://cdn.otodama.com/avatars/golfoBerto.png
+      type: object
+      description: Shared user profile fields
+      required:
+        - userName
+      properties:
+        userName:
+          type: string
+          minLength: 3
+          maxLength: 50
+          description: >
+            A custom username assigned to the profile by the user.
+            **It must be unique**; if another record with this name already exists,
+            the API will return a **409 Conflict** response (`Conflict` schema).
+          example: Santiago
+        avatarUrl:
+          type: [ 'string', 'null' ]
+          format: uri
+          maxLength: 255
+          description: Public URL of the user avatar image
+          example: https://cdn.otodama.com/avatars/golfoBerto.png
 
     DtoUserIn:
       allOf:
@@ -1182,17 +1377,17 @@ components:
             the API will return a **409 Conflict** response (`Conflict` schema).
           example: Happiness
         hexColor:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           $ref: '#/components/schemas/EmotionHexColor'
           description: Hexadecimal color code associated with the emotion
         iconUrl:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           format: uri
           maxLength: 250
           description: Public URL of the emotion icon
           example: https://cdn.otodama.com/icons/felicidad.svg
         description:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           maxLength: 500
           description: Emotion description
           example: Those little moments that add up to smiles
@@ -1200,6 +1395,7 @@ components:
           type: integer
           format: int64
           minimum: 0
+          maximum: 10
           description: Energy level scale of an emotion
           example: 10
         isPositive:
@@ -1208,7 +1404,7 @@ components:
           example: true
         # Relations
         userId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: User to whom the emotion belongs
           example: 2
@@ -1246,45 +1442,95 @@ components:
     DtoSongIn:
       type: object
       description: >
-        Song registration data. The remaining song fields
-        (artist, duration, album, etc.) are automatically retrieved from the external API.
+        Song registration data sent by the client (song metadata obtained from an external music
+        catalog such as Deezer, optional custom name, and Otodama relations).
+      required:
+        - title
+        - artistName
+        - userId
       properties:
-        personalizedName:
+        title:
           type: string
+          minLength: 1
+          maxLength: 150
+          description: Official title of the song
+          example: New Woman
+        artistName:
+          type: string
+          minLength: 1
+          maxLength: 150
+          description: Artist's name
+          example: Lisa y Rosalía
+        personalizedName:
+          type: [ 'string', 'null' ]
           maxLength: 100
-          description: A custom name assigned to the song by the user.
+          description: Optional custom name assigned to the song by the user (if null, the official title is displayed)
           example: My favorite song for working out
+        albumTitle:
+          type: [ 'string', 'null' ]
+          maxLength: 150
+          description: Album name
+          example: Alter Ego
+        coverUrl:
+          type: [ 'string', 'null' ]
+          format: uri
+          maxLength: 500
+          description: Cover image URL
+          example: https://cdn.otodama.com/covers/alter-ego.jpg
+        previewUrl:
+          type: [ 'string', 'null' ]
+          format: uri
+          maxLength: 500
+          description: 30s MP3 direct stream (Deezer preview)
+          example: https://cdns-preview-d.dzcdn.net/stream/sample.mp3
+        externalUrl:
+          type: [ 'string', 'null' ]
+          format: uri
+          maxLength: 500
+          description: Permanent external platform URL to listen to the full song (e.g. Deezer track link)
+          example: https://www.deezer.com/track/29384729
+        durationSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total duration in seconds
+          example: 207
+        reputationRating:
+          type: [ 'number', 'null' ]
+          format: float
+          minimum: 1.0
+          maximum: 5.0
+          description: Average Otodama rating from 1.0 to 5.0
+          example: 4.5
+        isPublic:
+          type: boolean
+          description: Is public song in the map
+          example: false
+        releaseDate:
+          type: [ 'string', 'null' ]
+          format: date
+          description: Original release date
+          example: '2024-08-16'
         # Relations
         userId:
-          type: ['integer', 'null']
+          type: integer
           format: int64
-          description: User to whom the song belongs
+          minimum: 1
+          description: User who saved the song
           example: 2
         emotionId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
+          minimum: 1
           description: A song can refer to an emotion
           example: 2
         spotId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
+          minimum: 1
           description: A song can refer to a spot
           example: 3
-        podcastId:
-          type: ['integer', 'null']
-          format: int64
-          description: A song can refer to a podcast
-          example: 4
-        noteId:
-          type: ['integer', 'null']
-          format: int64
-          description: A song can refer to a note
-          example: 2
-        routeId:
-          type: ['integer', 'null']
-          format: int64
-          description: A song can refer to a route
-          example: 1
+
 
     DtoSongOut:
       allOf:
@@ -1296,83 +1542,25 @@ components:
               format: int64
               description: Unique song ID
               example: 3
-            title:
-              type: string
-              description: Title of the song
-              example: New Woman
-            artistName:
-              type: string
-              description: Artist's name
-              example: Lisa y Rosalía
+            contentType:
+              $ref: '#/components/schemas/contentType'
+              description: Type of content to which the user adds items/information
+              example: SONG
             createdAt:
               type: string
               format: date
               description: Date when the song was registered
               example: '2026-12-03'
-            albumTitle:
-              type: string
-              description: Album name
-              example: Alter Ego
-            coverUrl:
-              type: ['string', 'null']
-              format: uri
-              description: Cover image URL
-              example: https://cdn.otodama.com/covers/alter-ego.jpg
-            previewUrl:
-              type: ['string', 'null']
-              format: uri
-              description: 30s MP3 direct stream (Deezer preview)
-              example: https://cdns-preview-d.dzcdn.net/stream/sample.mp3
-            durationSeconds:
-              type: integer
-              format: int64
-              minimum: 0
-              description: Total duration in seconds (Deezer duration)
-              example: 207
-            reputationRating:
-              type: number
-              format: float
-              minimum: 1.0
-              maximum: 5.0
-              description: Average rating 1.0 to 5.0
-              example: 4.5
-            isExplicit:
-              type: boolean
-              description: Explicit content filter
-              example: false
-            releaseDate:
-              type: string
-              format: date
-              description: Original release date
-              example: '2024-08-16'
-            contentType:
-              $ref: '#/components/schemas/contentType'
-              description: Type of content to which the user adds items/information
-              example: SONG
-            users:
-              type: array
-              items:
+            user:
                 $ref: '#/components/schemas/DtoUserSummary'
-            emotions:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoEmotionSummary'
+            emotion:
+              oneOf:
+                -  $ref: '#/components/schemas/DtoEmotionSummary'
+                - type: 'null'
             spots:
               type: array
               items:
                 $ref: '#/components/schemas/DtoSpotSummary'
-            podcasts:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoPodcastSummary'
-            notes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoNoteSummary'
-            routes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoRouteSummary'
         - $ref: '#/components/schemas/DtoSongIn'
 
     #----------------------------------------------------
@@ -1411,12 +1599,12 @@ components:
           description: Longitude coordinate captured in Google Maps
           example: -0.87734
         imageUrl:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           format: uri
           description: Photo URL of the spot (Camera / Gallery)
           example: https://cdn.otodama.com/spots/wind-lookout.png
         acousticQuality:
-          type: ['number', 'null']
+          type: [ 'number', 'null' ]
           format: float
           minimum: 0
           description: Acoustic quality rating
@@ -1427,32 +1615,32 @@ components:
           example: true
         # Relations
         userId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: User to whom the spot belongs
           example: 2
         songId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A spot can refer to a song
           example: 2
         emotionId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A spot can refer to an emotion
           example: 3
         podcastId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A spot can refer to a podcast
           example: 4
         noteId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A spot can refer to a note
           example: 2
         routeId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A spot can refer to a route
           example: 1
@@ -1527,7 +1715,7 @@ components:
           description: Uploaded voice/audio file URL
           example: https://cdn.otodama.com/podcasts/a-normal-day.mp3
         coverUrl:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           format: uri
           maxLength: 255
           description: Podcast cover URL (Gallery / Camera)
@@ -1544,32 +1732,32 @@ components:
           example: true
         # Relations
         userId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: User to whom the podcast belongs
           example: 2
         songId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A podcast can refer to a song
           example: 2
         emotionId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A podcast can refer to an emotion
           example: 3
         spotId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A podcast can refer to a spot
           example: 4
         noteId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A podcast can refer to a note
           example: 2
         routeId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A podcast can refer to a route
           example: 1
@@ -1642,7 +1830,7 @@ components:
           description: Text of the note
           example: Hello, I sat by the riverbank and wrote, while listening to a song by Lisa and Rosalía.
         imageUrl:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           format: uri
           maxLength: 255
           description: Optional photo URL attached from the gallery
@@ -1653,32 +1841,32 @@ components:
           example: false
         # Relations
         userId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: User to whom the note belongs
           example: 2
         songId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A note can refer to a song
           example: 2
         emotionId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A note can refer to an emotion
           example: 3
         spotId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A note can refer to a spot
           example: 4
         podcastId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A note can refer to a podcast
           example: 4
         routeId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A note can refer to a route
           example: 1
@@ -1751,13 +1939,13 @@ components:
           description: Guide and context for the walk
           example: Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes.
         totalDistanceKm:
-          type: ['number', 'null']
+          type: [ 'number', 'null' ]
           format: float
           minimum: 0
           description: Total route distance in kilometers
           example: 4.5
         estimatedDurationMin:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int32
           minimum: 0
           description: Estimated walking time in minutes
@@ -1773,39 +1961,39 @@ components:
           description: Quick favorite flag
           example: true
         bannerUrl:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           format: uri
           maxLength: 255
           description: Panoramic cover photo URL (Gallery)
           example: https://cdn.otodama.com/routes/ebro-calma-banner.jpg
         # Relations
         userId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: User who created the route
           example: 2
         songId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A route can include or highlight a song
           example: 2
         emotionId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A route can be associated with an emotion
           example: 3
         spotId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A route can pass through a spot
           example: 4
         podcastId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A route can include a podcast
           example: 4
         noteId:
-          type: ['integer', 'null']
+          type: [ 'integer', 'null' ]
           format: int64
           description: A route can include a note
           example: 2
@@ -1856,7 +2044,7 @@ components:
         - $ref: '#/components/schemas/DtoRouteIn'
 
     #----------------------------------------------------
-    # LIGHTWEIGHT SUMMARIES 
+    # LIGHTWEIGHT SUMMARIES
     #----------------------------------------------------
     DtoUserSummary:
       type: object
@@ -1870,7 +2058,7 @@ components:
           type: string
           example: Santiago
         avatarUrl:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           format: uri
           example: https://cdn.otodama.com/avatars/golfoBerto.png
 
@@ -1886,7 +2074,7 @@ components:
           type: string
           example: Felicidad
         hexColor:
-          type: ['string', 'null']
+          type: [ 'string', 'null' ]
           example: '#FFD700'
 
     DtoSongSummary:
@@ -1955,7 +2143,7 @@ components:
           type: string
           example: The Calm and Ebro Route
         totalDistanceKm:
-          type: ['number', 'null']
+          type: [ 'number', 'null' ]
           format: float
           example: 4.5
 
@@ -2091,7 +2279,7 @@ components:
             $ref: '#/components/schemas/BadRequest'
           examples:
             invalidDataType:
-             $ref: '#/components/examples/InvalidDataType'
+              $ref: '#/components/examples/InvalidDataType'
             invalidIdValue:
               $ref: '#/components/examples/InvalidIdValue'
 
@@ -2115,7 +2303,7 @@ components:
             $ref: '#/components/schemas/Conflict'
           examples:
             duplicateResource:
-             $ref: '#/components/examples/DuplicateResource'
+              $ref: '#/components/examples/DuplicateResource'
             invalidResourceState:
               $ref: '#/components/examples/InvalidResourceState'
 
@@ -2207,7 +2395,7 @@ components:
     ExampleGetUsersOutEmpty:
       summary: Empty list
       description: Response when there are no users in the system.
-      value: []
+      value: [ ]
 
     # --- GET /users/{userId} (DtoUserOut) ---
     ExampleGetUserWithAvatar:
@@ -2448,7 +2636,42 @@ components:
       summary: Empty emotion list
       description: |
         Response when filtering with `isSystem=false` for a user (`userId`) who has not created any custom emotions yet, or when no emotions match the query filters.
-      value: []
+      value: [ ]
+
+    # --- GET /emotions/{emotionId} (Response 200 OK - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    ExampleGetEmotionByIdSystem:
+      summary: Official system emotion by ID (Healing)
+      description: |
+        Returns an official preloaded Otodama system emotion (`isSystem: true`, `userId: null`), which is read-only.
+      value:
+        id: 4
+        contentType: "EMOTION"
+        isSystem: true
+        createdAt: "2026-12-01"
+        name: "Healing"
+        hexColor: "#7BC47F"
+        iconUrl: "https://cdn.otodama.com/icons/healing.svg"
+        description: "Nature, relief, and deep breathing"
+        energyLevel: 4
+        isPositive: true
+        userId: null
+
+    ExampleGetEmotionByIdCustom:
+      summary: Custom user-created emotion by ID (Autumn Rain)
+      description: |
+        Returns a user-created custom emotion (`isSystem: false`, `userId: 2`) that can be loaded into an edit form before calling `PUT /emotions/{emotionId}`.
+      value:
+        id: 7
+        contentType: "EMOTION"
+        isSystem: false
+        createdAt: "2026-12-06"
+        name: "Autumn Rain"
+        hexColor: "#5CB8B2"
+        iconUrl: null
+        description: "Peaceful feeling of walking through wet streets with lo-fi music"
+        energyLevel: 3
+        isPositive: true
+        userId: 2
 
     # --- POST /emotions (RequestBody - DtoEmotionIn: name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
     ExamplePostEmotionInFull:
@@ -2462,7 +2685,6 @@ components:
         description: "Quiet appreciation after finishing a long hike"
         energyLevel: 6
         isPositive: true
-        userId: 2
 
     ExamplePostEmotionInMinimal:
       summary: Create custom emotion with minimal fields
@@ -2475,7 +2697,6 @@ components:
         description: "Peaceful feeling of walking through wet streets with lo-fi music"
         energyLevel: 3
         isPositive: true
-        userId: 3
 
     # --- POST /emotions (Response 201 Created - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
     ExamplePostEmotionOutFull:
@@ -2524,7 +2745,6 @@ components:
         description: "Warm gratitude while watching the sunset after a long hike"
         energyLevel: 7
         isPositive: true
-        userId: 2
 
     ExamplePutEmotionInMinimal:
       summary: Update custom emotion with minimal fields
@@ -2537,7 +2757,6 @@ components:
         description: "Cozy feeling of walking through wet streets with lo-fi music"
         energyLevel: 4
         isPositive: true
-        userId: 3
 
     # --- PUT /emotions/{emotionId} (Response 200 OK - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
     ExamplePutEmotionOutFull:
@@ -2573,6 +2792,28 @@ components:
         energyLevel: 4
         isPositive: true
         userId: 3
+
+    # --- 400 Bad request (Validation Error) - Emotions ---
+    ExampleBadRequestEmotionsFieldMissing:
+      summary: Mandatory fields are missing
+      description: Occurs when the client omits properties marked as required in the DTO.
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          - "Field 'name' is required"
+
+    ExampleBadRequestEmotionsInvalidFormat:
+      summary: Invalid formats or lengths
+      description: Occurs when data does not meet minimum length or format constraints.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          - "Field 'name' must be between 3 and 100 characters"
+          - "Field 'description' must be at least 500 characters long"
+          - "Field 'iconUrl' must be a valid URI"
+          - "field 'energyLevel mut be between number 0 and 10"
 
     # --- 409 Conflict - Emotions (PUT & DELETE) ---
     ExampleConflictEmotionDuplicateName:
@@ -2615,7 +2856,644 @@ components:
         errors:
           emotionId: "Cannot delete emotion with ID 7 because it is currently referenced by existing songs, spots, or routes"
 
-    # ERROR
+    # SONGS
+    # --- GET /songs (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    ExampleGetAllSongs:
+      summary: All public community songs
+      description: |
+        Returns all public songs (`isPublic: true`) published across Otodama by different users (e.g., Berto, Santiago, and Hana). Private songs (`isPublic: false`, such as song ID 3) are excluded.
+      value:
+        - id: 1
+          contentType: "SONG"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+          title: "Fan de ti"
+          artistName: "Sidecars"
+          personalizedName: "Walk along the Ebro"
+          albumTitle: "Cremalleras"
+          coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+          externalUrl: "https://www.deezer.com/track/13489021"
+          durationSeconds: 232
+          reputationRating: 4.8
+          isPublic: true
+          releaseDate: "2010-08-24"
+          userId: 2
+          emotionId: 4
+          spotId: 3
+        - id: 2
+          contentType: "SONG"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 3
+            name: "Euphoria"
+            hexColor: "#F2A65A"
+          spots:
+            - id: 2
+              name: "El Pilar Square"
+              city: "Zaragoza"
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+          title: "New Woman"
+          artistName: "Lisa y Rosalía"
+          personalizedName: "My favorite song for working out"
+          albumTitle: "Alter Ego"
+          coverUrl: "https://cdn.otodama.com/covers/alter-ego.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/new-woman.mp3"
+          externalUrl: "https://www.deezer.com/track/29384729"
+          durationSeconds: 207
+          reputationRating: 4.5
+          isPublic: true
+          releaseDate: "2024-08-16"
+          userId: 2
+          emotionId: 3
+          spotId: 2
+        - id: 4
+          contentType: "SONG"
+          createdAt: "2026-12-06"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+          title: "Nuvole Bianche"
+          artistName: "Ludovico Einaudi"
+          personalizedName: "Deep breath at sunset"
+          albumTitle: "Una Mattina"
+          coverUrl: "https://cdn.otodama.com/covers/una-mattina.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/nuvole-bianche.mp3"
+          externalUrl: "https://www.deezer.com/track/72014988"
+          durationSeconds: 357
+          reputationRating: 4.9
+          isPublic: true
+          releaseDate: "2004-09-07"
+          userId: 2
+          emotionId: 4
+          spotId: 4
+        - id: 5
+          contentType: "SONG"
+          createdAt: "2026-12-06"
+          user:
+            id: 1
+            userName: "Santiago"
+            avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+          emotion:
+            id: 2
+            name: "Nostalgia"
+            hexColor: "#9D85C4"
+          spots:
+            - id: 2
+              name: "El Pilar Square"
+              city: "Zaragoza"
+          title: "La flaca"
+          artistName: "Jarabe de Palo"
+          personalizedName: "Summer afternoon memories"
+          albumTitle: "La flaca"
+          coverUrl: "https://cdn.otodama.com/covers/la-flaca.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/la-flaca.mp3"
+          externalUrl: "https://www.deezer.com/track/11092456"
+          durationSeconds: 261
+          reputationRating: 4.7
+          isPublic: true
+          releaseDate: "1996-09-01"
+          userId: 1
+          emotionId: 2
+          spotId: 2
+        - id: 6
+          contentType: "SONG"
+          createdAt: "2026-12-07"
+          user:
+            id: 3
+            userName: "Hana"
+            avatarUrl: null
+          emotion:
+            id: 1
+            name: "Calm"
+            hexColor: "#6FA8DC"
+          spots:
+            - id: 1
+              name: "Water Park"
+              city: "Zaragoza"
+          title: "River Flows in You"
+          artistName: "Yiruma"
+          personalizedName: null
+          albumTitle: "First Love"
+          coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
+          externalUrl: "https://www.deezer.com/track/62910432"
+          durationSeconds: 188
+          reputationRating: 4.9
+          isPublic: true
+          releaseDate: "2001-12-01"
+          userId: 3
+          emotionId: 1
+          spotId: 1
+
+    ExampleGetSongsEmpty:
+      summary: Empty public song list
+      description: |
+        Returns an empty list when no public songs (`isPublic: true`) have been published in Otodama yet.
+      value: []
+
+    # --- POST /songs (Request Body - DtoSongIn)
+    ExamplePostSongInFull:
+      summary: Create a new song
+      description: |
+        Create a new song which all fields
+      value:
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Walk along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.8
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 4
+        spotId: 3
+
+    ExamplePostSongInMinimal:
+      summary: Create a new song
+      description: |
+         Create a new song and minimal fields
+      value:
+        title: "River Flows in You"
+        artistName: "Yiruma"
+        personalizedName: null
+        albumTitle: "First Love"
+        coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
+        externalUrl: "https://www.deezer.com/track/62910432"
+        durationSeconds: 188
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2001-12-01"
+        userId: 3
+        emotionId: null
+        spotId: null
+
+    # --- POST /songs (Response 201 Created - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    ExamplePostSongOutFull:
+      summary: Created song with all fields
+      description: |
+        201 Created response returning the persisted song with all fields, emotion, and map spot populated.
+      value:
+        id: 1
+        contentType: "SONG"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spots:
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Walk along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.8
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 4
+        spotId: 3
+
+    ExamplePostSongOutMinimal:
+      summary: Created song with minimal fields
+      description: |
+        201 Created response returning the persisted song when optional customization, emotion, and spot relations were omitted (`null` / `[]`).
+      value:
+        id: 6
+        contentType: "SONG"
+        createdAt: "2026-12-07"
+        user:
+          id: 3
+          userName: "Hana"
+          avatarUrl: null
+        emotion: null
+        spots: []
+        title: "River Flows in You"
+        artistName: "Yiruma"
+        personalizedName: null
+        albumTitle: "First Love"
+        coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
+        externalUrl: "https://www.deezer.com/track/62910432"
+        durationSeconds: 188
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2001-12-01"
+        userId: 3
+        emotionId: null
+        spotId: null
+
+    # --- POST /songs (Response 400 Bad Request - Validation Error) ---
+    ExampleBadRequestSongsFieldMissing:
+      summary: Mandatory song fields are missing
+      description: |
+        Occurs when the client omits required properties defined in `DtoSongIn` (`title`, `artistName`, or `userId`).
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          title: "Field 'title' is required"
+          artistName: "Field 'artistName' is required"
+          userId: "Field 'userId' is required"
+
+    ExampleBadRequestSongsInvalidFormat:
+      summary: Invalid song formats or value ranges
+      description: |
+        Occurs when song fields fail format, URI, or range constraints defined in `DtoSongIn`.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          coverUrl: "Field 'coverUrl' must be a valid URI"
+          externalUrl: "Field 'externalUrl' must be a valid URI"
+          durationSeconds: "Field 'durationSeconds' must be greater than or equal to 0"
+          reputationRating: "Field 'reputationRating' must be between 1.0 and 5.0"
+
+    # --- PUT /songs/{songId} (RequestBody - DtoSongIn: title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    ExamplePutSongInFull:
+      summary: Update song custom name, emotion, and rating
+      description: |
+        Request body updating `personalizedName`, `emotionId` (changed to ID 1 Calm), and `reputationRating` on song ID 1 while keeping the same owner (`userId: 2`).
+      value:
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Golden hour along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 1
+        spotId: 3
+
+    ExamplePutSongInMinimal:
+      summary: Publish private Kakurega song to a map spot
+      description: |
+        Request body switching song ID 3 from private (`isPublic: false`) to public (`isPublic: true`) and anchoring it to spot ID 4 (`Wind Lookout`) while keeping `personalizedName` as `null`.
+      value:
+        title: "Amasijo de huesos"
+        artistName: "Sidecars"
+        personalizedName: null
+        albumTitle: "Cuestión de gravedad"
+        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
+        externalUrl: "https://www.deezer.com/track/41298055"
+        durationSeconds: 254
+        reputationRating: 4.6
+        isPublic: true
+        releaseDate: "2017-10-13"
+        userId: 2
+        emotionId: 9
+        spotId: 4
+
+    # --- PUT /songs/{songId} (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    ExamplePutSongOutFull:
+      summary: Updated song with new custom name and emotion
+      description: |
+        200 OK response returning song ID 1 after updating its custom name, rating, and linked emotion (`Calm`, `#6FA8DC`).
+      value:
+        id: 1
+        contentType: "SONG"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 1
+          name: "Calm"
+          hexColor: "#6FA8DC"
+        spots:
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Golden hour along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 1
+        spotId: 3
+
+    ExamplePutSongOutMinimal:
+      summary: Updated song now public on the map
+      description: |
+        200 OK response returning song ID 3 after publishing it (`isPublic: true`) and anchoring it to `Wind Lookout`.
+      value:
+        id: 3
+        contentType: "SONG"
+        createdAt: "2026-12-05"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 9
+          name: "Comfort"
+          hexColor: "#C8A97E"
+        spots:
+          - id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+        title: "Amasijo de huesos"
+        artistName: "Sidecars"
+        personalizedName: null
+        albumTitle: "Cuestión de gravedad"
+        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
+        externalUrl: "https://www.deezer.com/track/41298055"
+        durationSeconds: 254
+        reputationRating: 4.6
+        isPublic: true
+        releaseDate: "2017-10-13"
+        userId: 2
+        emotionId: 9
+        spotId: 4
+
+    # --- 409 Conflict - Songs (PUT & DELETE) ---
+    ExampleConflictSongOwnerChange:
+      summary: Song owner cannot be reassigned
+      description: |
+        Occurs when attempting to change `userId` on an existing song (e.g., trying to transfer song ID 1 from user 2 to another user).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          userId: "Song ownership cannot be transferred to a different user"
+
+    ExampleConflictSongPrivateInRoute:
+      summary: Song in active Sound Route cannot be made private
+      description: |
+        Occurs when attempting to set `isPublic: false` on a song that is currently featured as a stop in an active public Sound Route (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isPublic: "Cannot set song ID 1 to private while it is part of an active public Sound Route"
+
+    ExampleConflictSongInRoute:
+      summary: Song is part of an active Sound Route
+      description: |
+        Occurs when attempting to delete a song (e.g., ID 1 Fan de ti) that is currently linked to one or more Sound Routes (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          songId: "Cannot delete song with ID 1 because it is currently referenced by an active Sound Route"
+
+    ExampleConflictSongHasNotes:
+      summary: Song still has attached Notes (Tanzaku)
+      description: |
+        Occurs when attempting to delete a song (e.g., ID 2 New Woman) while community Notes (*Tanzaku*) still reference it (`note.songId`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          songId: "Cannot delete song with ID 2 because it still has attached community notes"
+
+
+
+    # --- GET /users/{userId}/songs (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    ExampleGetAllSongsByUser:
+      summary: All songs saved by user 2
+      description: |
+        Returns all songs saved by user `2` (`Berto`) when no query filters are applied, including public songs anchored to map spots and private songs kept in their Kakurega.
+      value:
+        - id: 1
+          contentType: "SONG"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+          title: "Fan de ti"
+          artistName: "Sidecars"
+          personalizedName: "Walk along the Ebro"
+          albumTitle: "Cremalleras"
+          coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+          externalUrl: "https://www.deezer.com/track/13489021"
+          durationSeconds: 232
+          reputationRating: 4.8
+          isPublic: true
+          releaseDate: "2010-08-24"
+          userId: 2
+          emotionId: 4
+          spotId: 3
+        - id: 2
+          contentType: "SONG"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 3
+            name: "Euphoria"
+            hexColor: "#F2A65A"
+          spots:
+            - id: 2
+              name: "El Pilar Square"
+              city: "Zaragoza"
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+          title: "New Woman"
+          artistName: "Lisa y Rosalía"
+          personalizedName: "My favorite song for working out"
+          albumTitle: "Alter Ego"
+          coverUrl: "https://cdn.otodama.com/covers/alter-ego.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/new-woman.mp3"
+          externalUrl: "https://www.deezer.com/track/29384729"
+          durationSeconds: 207
+          reputationRating: 4.5
+          isPublic: true
+          releaseDate: "2024-08-16"
+          userId: 2
+          emotionId: 3
+          spotId: 2
+        - id: 3
+          contentType: "SONG"
+          createdAt: "2026-12-05"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 9
+            name: "Comfort"
+            hexColor: "#C8A97E"
+          spots: []
+          title: "Amasijo de huesos"
+          artistName: "Sidecars"
+          personalizedName: null
+          albumTitle: "Cuestión de gravedad"
+          coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
+          externalUrl: "https://www.deezer.com/track/41298055"
+          durationSeconds: 254
+          reputationRating: 4.6
+          isPublic: false
+          releaseDate: "2017-10-13"
+          userId: 2
+          emotionId: 9
+          spotId: null
+        - id: 4
+          contentType: "SONG"
+          createdAt: "2026-12-06"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+          title: "Nuvole Bianche"
+          artistName: "Ludovico Einaudi"
+          personalizedName: "Deep breath at sunset"
+          albumTitle: "Una Mattina"
+          coverUrl: "https://cdn.otodama.com/covers/una-mattina.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/nuvole-bianche.mp3"
+          externalUrl: "https://www.deezer.com/track/72014988"
+          durationSeconds: 357
+          reputationRating: 4.9
+          isPublic: true
+          releaseDate: "2004-09-07"
+          userId: 2
+          emotionId: 4
+          spotId: 4
+    # --- GET /user/{userId} QUERY
+    ExampleGetQuerySongsEmotion:
+      summary: Songs of user 2 filtered by emotion 4 (Healing)
+      description: |
+        Response when filtering with `GET /users/2/songs?emotionId=4` (`Healing`, official system emotion `#7BC47F`). Returns only the songs associated with that emotion.
+      value:
+        - id: 1
+          contentType: "SONG"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+          title: "Fan de ti"
+          artistName: "Sidecars"
+          personalizedName: "Walk along the Ebro"
+          albumTitle: "Cremalleras"
+          coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+          externalUrl: "https://www.deezer.com/track/13489021"
+          durationSeconds: 232
+          reputationRating: 4.8
+          isPublic: true
+          releaseDate: "2010-08-24"
+          userId: 2
+          emotionId: 4
+          spotId: 3
+        - id: 4
+          contentType: "SONG"
+          createdAt: "2026-12-06"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+          title: "Nuvole Bianche"
+          artistName: "Ludovico Einaudi"
+          personalizedName: "Deep breath at sunset"
+          albumTitle: "Una Mattina"
+          coverUrl: "https://cdn.otodama.com/covers/una-mattina.jpg"
+          previewUrl: "https://cdns-preview-d.dzcdn.net/stream/nuvole-bianche.mp3"
+          externalUrl: "https://www.deezer.com/track/72014988"
+          durationSeconds: 357
+          reputationRating: 4.9
+          isPublic: true
+          releaseDate: "2004-09-07"
+          userId: 2
+          emotionId: 4
+          spotId: 4
+
+
+    # ERRORS
     # 400 Bad Request: Validation error
     InvalidDataType:
       summary: Non-numeric data type
@@ -2669,7 +3547,6 @@ components:
         errorMessage: "Conflict"
         errors:
           - "The operation cannot be completed due to the current state of the resource"
-
 
     # 500 Internal server error
     ExampleInternalError1:
