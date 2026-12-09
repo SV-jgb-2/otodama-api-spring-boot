@@ -124,10 +124,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoUserOut'
               examples:
-                deleteActiveUser:
-                  $ref: "#/components/examples/ExampleDeleteActiveUser"
-                deleteSecondUser:
-                  $ref: "#/components/examples/ExampleDeleteSecondUser"
+                getUserWitchAvatar:
+                  $ref: "#/components/examples/ExampleGetUserWithAvatar"
+                getUserWitchOutAvatar:
+                  $ref: "#/components/examples/ExampleGetUserWithoutAvatar"
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -245,6 +245,17 @@ paths:
               value: true
             excludeSystem:
               summary: Exclude official system emotions
+              value: false
+        - in: query
+          name: isPositive
+          required: false
+          description: The positive emotions or negative emotions
+          schema:
+            type: boolean
+          examples:
+            isPositiveTrue:
+              value: true
+            isPositiveFalse:
               value: false
       responses:
         '200':
@@ -540,6 +551,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
+              examples:
+
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -713,7 +726,7 @@ paths:
               value: 2
       responses:
         '200':
-          description: Return list of songs by User
+          description: Return list of songs by User. Supporting optional query filters.
           content:
             application/json:
               schema:
@@ -734,7 +747,7 @@ paths:
   # SPOTS
   /spots:
     get:
-      summary: Returns a list of all application spots.
+      summary: Returns a list of all the spots saved by the application's users.
       tags:
         - Spots
       responses:
@@ -746,6 +759,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoSpotOut'
+              examples:
+                allSpots:
+                  $ref: '#/components/examples/ExampleGetAllSpots'
+                emptySpots:
+                  $ref: '#/components/examples/ExampleGetSpotsEmpty'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -775,19 +793,24 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   /spots/{spotId}:
+    parameters:
+      - name: spotId
+        in: path
+        description: Unique identifier of the spot
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        examples:
+          spotId1:
+            value: 4
+          spotId2:
+            value: 2
     get:
       summary: Get spot by ID
       tags:
         - Spots
-      parameters:
-        - name: spotId
-          in: path
-          description: Unique identifier of the spot
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '200':
           description: Spot retrieved successfully
@@ -795,6 +818,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
+              examples:
+
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -807,15 +832,6 @@ paths:
       description: Updates the information of an existing spot
       tags:
         - Spots
-      parameters:
-        - name: spotId
-          in: path
-          description: Unique ID of the spot to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
         description: Update spot data
         required: true
@@ -844,15 +860,6 @@ paths:
       description: Deletes a spot by ID
       tags:
         - Spots
-      parameters:
-        - name: spotId
-          in: path
-          description: Unique ID of the spot to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: Spot deleted successfully
@@ -862,6 +869,98 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /users/{userId}/spots:
+    get:
+      summary: Get spots by user (optionally filtered)
+      description: |
+        Returns the map spots (*Ibasho*) created by a specific user (`userId`) in **Otodama**,
+        supporting optional query filters (`city`, `isIndoor`, and `name`).
+
+        The endpoint supports the following use cases:
+
+        - **All user spots (Kakurega):** Without query parameters, returns every spot registered
+          by the user across all cities.
+        - **Filter by city (`?city=Zaragoza`):** Returns only the user's spots located in the
+          specified city.
+        - **Filter by environment (`?isIndoor=true` / `false`):** Distinguishes between indoor
+          spots (e.g., chapels, cafés, acoustic halls) and outdoor spots (e.g., bridges, lookouts,
+          benches).
+        - **Filter by spot name (`?name=Ermita de Vila-real`):** Searches the user's spots by
+          custom name.
+        - **Combined filters:** Parameters can be combined (e.g., `?city=Zaragoza&isIndoor=false`)
+          to narrow results. Returns an empty array `[]` when no spots match the criteria.
+
+        **Note (Google Maps & Scalability):** Coordinates (`latitude`, `longitude`) follow standard
+        WGS84 `double` values ready to instantiate Google Maps `LatLng` markers. In a future
+        production iteration, spot queries are designed to support geographic radius/bounding-box
+        filtering (`lat`, `lng`, `radiusKm`), map clustering, and pagination (`page`, `size`).
+      tags:
+        - Spots
+      parameters:
+        - name: userId
+          in: path
+          description: Identify the owner of the spots
+          required: true
+          schema:
+            type: integer
+            format: int64
+          examples:
+            idUser1:
+              value: 3
+            idUser2:
+              value: 4
+        - name: city
+          in: query
+          description: cities that harbor hidden spots
+          required: false
+          schema:
+            type: string
+          examples:
+            city1:
+              value: Zaragoza
+            city2:
+              value: Castello
+        - name: isIndoor
+          in: query
+          description: The spot is indoor ?
+          required: false
+          schema:
+            type: boolean
+          examples:
+            isIndoor:
+              value: true
+            notIsIndoor:
+              value: false
+        - name: name
+          in: query
+          description: Custom name of the spot
+          required: false
+          schema:
+            type: string
+          examples:
+            name1:
+              value: Ermita de Vila-real
+            name2:
+             value: Banquito de Alcossebre
+      responses:
+        '200':
+          description: Return lis of spots by User. Supporting optional query filters.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoSpotOut'
+                examples:
+                  getAllSpotsByUser:
+                    $ref: '#/components/examples/ExampleGetAllSpotsByUser'
+                  getQuerySpotsCity:
+                    $ref: '#/components/examples/ExampleGetSpotsCityByUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1531,7 +1630,6 @@ components:
           description: A song can refer to a spot
           example: 3
 
-
     DtoSongOut:
       allOf:
         - type: object
@@ -1619,32 +1717,6 @@ components:
           format: int64
           description: User to whom the spot belongs
           example: 2
-        songId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A spot can refer to a song
-          example: 2
-        emotionId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A spot can refer to an emotion
-          example: 3
-        podcastId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A spot can refer to a podcast
-          example: 4
-        noteId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A spot can refer to a note
-          example: 2
-        routeId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A spot can refer to a route
-          example: 1
-
     DtoSpotOut:
       allOf:
         - type: object
@@ -1664,30 +1736,8 @@ components:
               format: date
               description: Date when the spot was registered
               example: '2026-04-14'
-            users:
-              type: array
-              items:
+            user:
                 $ref: '#/components/schemas/DtoUserSummary'
-            songs:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSongSummary'
-            emotions:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoEmotionSummary'
-            podcasts:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoPodcastSummary'
-            notes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoNoteSummary'
-            routes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoRouteSummary'
         - $ref: '#/components/schemas/DtoSpotIn'
 
     #----------------------------------------------------
@@ -3262,6 +3312,78 @@ components:
         emotionId: 9
         spotId: 4
 
+    # --- GET /Ssongs/{songId} (Response 200 0k - DtoSongOut)
+    ExampleGetSongOutFull:
+      summary: get song with new custom name and emotion
+      description: |
+        200 OK response returning song ID  .
+      value:
+        id: 1
+        contentType: "SONG"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 1
+          name: "Calm"
+          hexColor: "#6FA8DC"
+        spots:
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Study in San Valero"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 1
+        spotId: 3
+
+    ExampleGetSongOutMinimal:
+      summary: Updated song now public on the map
+      description: |
+        200 OK response returning song ID 3 after publishing it (`isPublic: true`) and anchoring it to `Wind Lookout`.
+      value:
+        id: 3
+        contentType: "SONG"
+        createdAt: "2026-12-05"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 9
+          name: "Comfort"
+          hexColor: "#C8A97E"
+        spots:
+          - id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+        title: "Amasijo de huesos"
+        artistName: "Sidecars"
+        personalizedName: null
+        albumTitle: "Cuestión de gravedad"
+        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
+        externalUrl: "https://www.deezer.com/track/41298055"
+        durationSeconds: 254
+        reputationRating: 4.6
+        isPublic: true
+        releaseDate: "2017-10-13"
+        userId: 2
+        emotionId: 9
+        spotId: 4
+
+
     # --- 409 Conflict - Songs (PUT & DELETE) ---
     ExampleConflictSongOwnerChange:
       summary: Song owner cannot be reassigned
@@ -3302,8 +3424,6 @@ components:
         errorMessage: "Conflict"
         errors:
           songId: "Cannot delete song with ID 2 because it still has attached community notes"
-
-
 
     # --- GET /users/{userId}/songs (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
     ExampleGetAllSongsByUser:
@@ -3427,7 +3547,7 @@ components:
           userId: 2
           emotionId: 4
           spotId: 4
-    # --- GET /user/{userId} QUERY
+    # --- GET /users/{userId} QUERY
     ExampleGetQuerySongsEmotion:
       summary: Songs of user 2 filtered by emotion 4 (Healing)
       description: |
@@ -3491,6 +3611,229 @@ components:
           userId: 2
           emotionId: 4
           spotId: 4
+
+    # SPOTS
+    # --- GET /spots (Response 200 OK - DtoSpotOut: id, contentType, createdAt, user, name, city, latitude, longitude, imageUrl, acousticQuality, isIndoor, userId) ---
+    ExampleGetAllSpots:
+      summary: All community spots across different cities
+      description: |
+        Returns spots registered in **Otodama** by multiple users (`Santiago`, `Berto`, `Hana`, and `Aoi`) across different cities (`Zaragoza`, `Castellón`, `Madrid`, `Barcelona`, and `Kyoto`) with real Google Maps WGS84 coordinates.
+      value:
+        - id: 1
+          contentType: "SPOT"
+          createdAt: "2026-12-01"
+          user:
+            id: 3
+            userName: "Hana"
+            avatarUrl: null
+          name: "Water Park"
+          city: "Zaragoza"
+          latitude: 41.66963
+          longitude: -0.90967
+          imageUrl: "https://cdn.otodama.com/spots/water-park.jpg"
+          acousticQuality: 4.9
+          isIndoor: false
+          userId: 3
+        - id: 2
+          contentType: "SPOT"
+          createdAt: "2026-12-02"
+          user:
+            id: 1
+            userName: "Santiago"
+            avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+          name: "El Pilar Square"
+          city: "Zaragoza"
+          latitude: 41.65629
+          longitude: -0.87854
+          imageUrl: "https://cdn.otodama.com/spots/el-pilar-square.jpg"
+          acousticQuality: 4.3
+          isIndoor: false
+          userId: 1
+        - id: 3
+          contentType: "SPOT"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Stone Bridge"
+          city: "Zaragoza"
+          latitude: 41.65847
+          longitude: -0.87564
+          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
+          acousticQuality: 4.5
+          isIndoor: false
+          userId: 2
+        - id: 5
+          contentType: "SPOT"
+          createdAt: "2026-12-05"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Ermita de Vila-real"
+          city: "Castellón"
+          latitude: 39.95651
+          longitude: -0.10796
+          imageUrl: "https://cdn.otodama.com/spots/ermita-vilareal.jpg"
+          acousticQuality: 4.8
+          isIndoor: true
+          userId: 2
+        - id: 7
+          contentType: "SPOT"
+          createdAt: "2026-12-06"
+          user:
+            id: 1
+            userName: "Santiago"
+            avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+          name: "Templo de Debod"
+          city: "Madrid"
+          latitude: 40.42402
+          longitude: -3.71777
+          imageUrl: "https://cdn.otodama.com/spots/templo-de-debod.jpg"
+          acousticQuality: 4.6
+          isIndoor: false
+          userId: 1
+        - id: 8
+          contentType: "SPOT"
+          createdAt: "2026-12-07"
+          user:
+            id: 3
+            userName: "Hana"
+            avatarUrl: null
+          name: "Philosopher's Path"
+          city: "Kyoto"
+          latitude: 35.02689
+          longitude: 135.79557
+          imageUrl: "https://cdn.otodama.com/spots/philosophers-path.jpg"
+          acousticQuality: 5.0
+          isIndoor: false
+          userId: 3
+        - id: 9
+          contentType: "SPOT"
+          createdAt: "2026-12-08"
+          user:
+            id: 4
+            userName: "Aoi"
+            avatarUrl: "https://cdn.otodama.com/avatars/aoi.jpg"
+          name: "Bunkers del Carmel"
+          city: "Barcelona"
+          latitude: 41.41934
+          longitude: 2.16176
+          imageUrl: null
+          acousticQuality: 4.7
+          isIndoor: false
+          userId: 4
+
+    ExampleGetSpotsEmpty:
+      summary: Empty spots list
+      description: |
+        Returns an empty list
+      value: [ ]
+
+    # --- GET /users/{userId}/spots (Response 200 OK - DtoSpotOut: id, contentType, createdAt, user, name, city, latitude, longitude, imageUrl, acousticQuality, isIndoor, userId) ---
+    ExampleGetAllSpotsByUser:
+      summary: All spots saved by user 2
+      description: |
+        Returns all spots created by user `2` (`Berto`) across different cities (`Zaragoza` and `Castellón`) with real WGS84 coordinates compatible with the Google Maps SDK (`LatLng`).
+      value:
+        - id: 3
+          contentType: "SPOT"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Stone Bridge"
+          city: "Zaragoza"
+          latitude: 41.65847
+          longitude: -0.87564
+          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
+          acousticQuality: 4.5
+          isIndoor: false
+          userId: 2
+        - id: 4
+          contentType: "SPOT"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Wind Lookout"
+          city: "Zaragoza"
+          latitude: 41.65606
+          longitude: -0.87734
+          imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+          acousticQuality: 5.0
+          isIndoor: false
+          userId: 2
+        - id: 5
+          contentType: "SPOT"
+          createdAt: "2026-12-05"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Ermita de Vila-real"
+          city: "Castellón"
+          latitude: 39.95651
+          longitude: -0.10796
+          imageUrl: "https://cdn.otodama.com/spots/ermita-vilareal.jpg"
+          acousticQuality: 4.8
+          isIndoor: true
+          userId: 2
+        - id: 6
+          contentType: "SPOT"
+          createdAt: "2026-12-06"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Banquito de Alcossebre"
+          city: "Castellón"
+          latitude: 40.24492
+          longitude: 0.27824
+          imageUrl: null
+          acousticQuality: 4.7
+          isIndoor: false
+          userId: 2
+
+    # --- GET /users/{userId}/spots?city=Zaragoza (Response 200 OK - DtoSpotOut) ---
+    ExampleGetSpotsCityByUser:
+      summary: Spots of user 2 filtered by city (Zaragoza)
+      description: |
+        Response when filtering with `GET /users/2/spots?city=Zaragoza`. Returns only the user's spots located in Zaragoza with real Google Maps WGS84 coordinates.
+      value:
+        - id: 3
+          contentType: "SPOT"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Stone Bridge"
+          city: "Zaragoza"
+          latitude: 41.65847
+          longitude: -0.87564
+          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
+          acousticQuality: 4.5
+          isIndoor: false
+          userId: 2
+        - id: 4
+          contentType: "SPOT"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Wind Lookout"
+          city: "Zaragoza"
+          latitude: 41.65606
+          longitude: -0.87734
+          imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+          acousticQuality: 5.0
+          isIndoor: false
+          userId: 2
 
 
     # ERRORS
