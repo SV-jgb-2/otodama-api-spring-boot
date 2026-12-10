@@ -552,6 +552,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSongOut'
               examples:
+                getSongWithSpot:
+                  $ref: '#/components/examples/ExampleGetSongWithSpot'
+                getSong:
+                  $ref: '#/components/examples/ExampleGetSong'
+
 
         '400':
           $ref: '#/components/responses/BadRequest'
@@ -778,6 +783,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSpotIn'
+            examples:
+              spotFullFields:
+                $ref: '#/components/examples/ExampleSpotAllFields'
+              spotMinimalFields:
+                $ref: '#/components/examples/ExamplePostSpotMinimalFields'
       responses:
         '201':
           description: Spot created successfully
@@ -785,8 +795,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
+              examples:
+                fullSpot:
+                 $ref: '#/components/examples/ExampleOutPostFullSpot'
+                minimalSpot:
+                 $ref: '#/components/examples/ExampleOutPostFullSpot'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation Error in submitted song data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/BadRequest'
+              examples:
+                badRequestSpotFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestSpotFieldMissing'
+                badRequestSpotInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestSpotInvalidFormat'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
@@ -819,7 +843,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DtoSpotOut'
               examples:
-
+                fullSpot:
+                  $ref: '#/components/examples/ExampleOutPostFullSpot'
+                minimalSpot:
+                  $ref: '#/components/examples/ExampleOutPostFullSpot'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -833,25 +860,43 @@ paths:
       tags:
         - Spots
       requestBody:
-        description: Update spot data
+        description: Spot data to register
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoSpotIn'
+            examples:
+              spotFullFields:
+                $ref: '#/components/examples/ExampleSpotAllFields'
+              spotMinimalFields:
+                $ref: '#/components/examples/ExamplePostSpotMinimalFields'
       responses:
         '200':
-          description: Spot updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DtoSpotOut'
+            description: Spot update successfully
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/DtoSpotOut'
+                examples:
+                  fullSpot:
+                    $ref: '#/components/examples/ExampleOutPostFullSpot'
+                  minimalSpot:
+                    $ref: '#/components/examples/ExampleOutPostFullSpot'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description:
+          content:
+           applicaton/json:
+            schema:
+              $ref: '#/components/responses/Conflict'
+              conflictSpotDuplicateName:
+                $ref: '#/components/examples/ExampleConflictSpotDuplicateName'
+              conflictSpotDuplicateCoordinates:
+                $ref: '#/components/examples/ExampleConflictSpotDuplicateCoordinates'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -868,7 +913,16 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/Conflict'
+              examples:
+                conflictSpotInRoute:
+                  $ref: '#/components/examples/ExampleConflictSpotInRoute'
+                conflictSpotHasContent:
+                  $ref: '#/components/examples/ExampleConflictSpotHasContent'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1672,10 +1726,12 @@ components:
         - city
         - latitude
         - longitude
+        - userId
       properties:
         name:
           type: string
           maxLength: 100
+          minium: 3
           description: >
             Custom name assigned to a spot.
             **It must be unique**; if another record with this name already exists,
@@ -1713,7 +1769,7 @@ components:
           example: true
         # Relations
         userId:
-          type: [ 'integer', 'null' ]
+          type: integer
           format: int64
           description: User to whom the spot belongs
           example: 2
@@ -3313,8 +3369,8 @@ components:
         spotId: 4
 
     # --- GET /Ssongs/{songId} (Response 200 0k - DtoSongOut)
-    ExampleGetSongOutFull:
-      summary: get song with new custom name and emotion
+    ExampleGetSongWithSpot:
+      summary: get song with spot
       description: |
         200 OK response returning song ID  .
       value:
@@ -3348,26 +3404,23 @@ components:
         emotionId: 1
         spotId: 3
 
-    ExampleGetSongOutMinimal:
-      summary: Updated song now public on the map
+    ExampleGetSong:
+      summary: get song
       description: |
-        200 OK response returning song ID 3 after publishing it (`isPublic: true`) and anchoring it to `Wind Lookout`.
+        200 OK response returning song ID.
       value:
         id: 3
         contentType: "SONG"
         createdAt: "2026-12-05"
         user:
           id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          userName: "Santiago"
+          avatarUrl: "https://cdn.otodama.com/avatars/Santiago.jpg"
         emotion:
           id: 9
           name: "Comfort"
           hexColor: "#C8A97E"
-        spots:
-          - id: 4
-            name: "Wind Lookout"
-            city: "Zaragoza"
+        spots: null
         title: "Amasijo de huesos"
         artistName: "Sidecars"
         personalizedName: null
@@ -3730,6 +3783,96 @@ components:
       description: |
         Returns an empty list
       value: [ ]
+    # --- POST/ spots (RequestBody - DtoPostIn: name, city, latitude,longitude...)
+    ExampleSpotAllFields:
+     summary: Create a new Spot full fields
+     value:
+      description: Request body with all required and optional fields.
+      name: Wind Lookout
+      city: Zaragoza
+      latitude: 41.65606
+      longitude: -0.87734
+      imageUrl: https://cdn.otodama.com/spots/wind-lookouut.png
+      acousticQuality: 5
+      isIndoor: true
+
+    ExamplePostSpotMinimalFields:
+      summary: Create a new Spot with minimal fields
+      description: Request body with minimal fields
+      value:
+         name: "Stone Bridge"
+         city: "Zaragoza"
+         latitude: 41.65847
+         longitude: -0.87564
+         imageUrl: null
+         acousticQuality: null
+         isIndoor: false
+
+    # --- 400 Bad request (Validation Error) - Spot ---
+    ExampleBadRequestSpotFieldMissing:
+      summary: Mandatory fields are missing
+      description: Occurs when the client omits properties marked as required in the DTO.
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          - "Field 'name' is required"
+          - "Field 'city' is required"
+          - "Field 'latitude' is required"
+          - "Field 'longitude' is required"
+
+    ExampleBadRequestSpotInvalidFormat:
+      summary: Invalid formats or lengths
+      description: Occurs when data does not meet minimum length or format constraints.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          - "Field 'name' must be between 3 and 100 characters"
+          - "Field 'city' must be at least 100 characters long"
+          - "Field 'iconUrl' must be a valid URI"
+          - "field 'acousticQuality is type float and greater than zero"
+
+    # ---POST/ spots (Response 201 Created - DtoSpotOut: id, user, createdAt...)
+    ExampleOutPostFullSpot:
+      summary: Response 201 Created Spot
+      description: Response 201 created spot full fields.
+      value:
+        id: 4
+        contentType: "SPOT"
+        createdAt: "2026-12-04"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        name: "Wind Lookout"
+        city: "Zaragoza"
+        latitude: 41.65606
+        longitude: -0.87734
+        imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+        acousticQuality: 5.0
+        isIndoor: false
+        userId: 2
+
+    ExampleOutPostSpot:
+      summary: response 201 created spot
+      description: response 201 created spot minimal fields
+      value:
+        id: 3
+        contentType: "SPOT"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        name: "Stone Bridge"
+        city: "Zaragoza"
+        latitude: 41.65847
+        longitude: -0.87564
+        imageUrl: null
+        acousticQuality: null
+        isIndoor: false
+        userId: 2
 
     # --- GET /users/{userId}/spots (Response 200 OK - DtoSpotOut: id, contentType, createdAt, user, name, city, latitude, longitude, imageUrl, acousticQuality, isIndoor, userId) ---
     ExampleGetAllSpotsByUser:
@@ -3834,6 +3977,50 @@ components:
           acousticQuality: 5.0
           isIndoor: false
           userId: 2
+
+
+    # --- 409 Conflict - Spot ( PUT & DELETE) ---
+    ExampleConflictSpotDuplicateName:
+      summary: Spot name already exists
+      description: |
+        Occurs when attempting to update our create an spot using a `name` that already belongs to another emotion.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          name: "An Spot with the name 'Banquito Zaragoza' already exists"
+
+    ExampleConflictSpotDuplicateCoordinates:
+      summary: Duplicate spot coordinates
+      description: |
+        Occurs when attempting to update a spot to coordinates (`latitude`, `longitude`) that are already registered by another spot in Otodama.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          coordinates: "Another spot already exists at coordinates (41.65629, -0.87854)"
+    # Delete
+    ExampleConflictSpotInRoute:
+      summary: Spot belongs to an active Sound Route
+      description: |
+        Occurs when attempting to delete a spot (e.g., ID 3 Stone Bridge) that is currently part of a Sound Route (`Route`). The spot must be removed
+        from the route first.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          spotId: "Cannot delete spot with ID 3 because it belongs to an active Sound Route. Remove it from the route first"
+
+    ExampleConflictSpotHasContent:
+      summary: Spot still has anchored songs, podcasts, or notes
+      description: |
+        Occurs when attempting to delete a spot (e.g., ID 4 Wind Lookout) that still has songs, podcasts, or notes (*Tanzaku*) anchored to it.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          spotId: "Cannot delete spot with ID 4 because it still has associated songs, podcasts, or notes"
+
 
 
     # ERRORS
