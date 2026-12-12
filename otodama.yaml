@@ -888,7 +888,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description:
+          description:  Conflict. The spot cannot be created or updated because another spot already has the same name or coordinates.
           content:
            applicaton/json:
             schema:
@@ -913,7 +913,9 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description:
+          description: | 
+            Conflict. The spot cannot be deleted because it is associated with a route or 
+            contains associated content.
           content:
             application/json:
               schema:
@@ -1021,7 +1023,13 @@ paths:
   # PODCASTS
   /podcasts:
     get:
-      summary: Returns a list of all application podcasts.
+      summary: Returns a list of all public community podcasts
+      description: |
+        Returns all public voice capsules (*Kotodama*, `isPublic: true`) shared across **Otodama**.
+
+        - **Public visibility rule:** Private podcasts (`isPublic: false`, stored in each user's
+          personal *Kakurega*) are automatically excluded by the server (`findByIsPublicTrue()`).
+        - **Empty state:** Returns an empty array `[]` when no public podcasts have been published yet.
       tags:
         - Podcasts
       responses:
@@ -1033,11 +1041,20 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoPodcastOut'
+              examples:
+                allPodcasts:
+                  $ref: '#/components/examples/ExampleGetAllPodcasts'
+                emptyPodcasts:
+                  $ref: '#/components/examples/ExampleGetPodcastsEmpty'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     post:
       summary: Register a new podcast
+      description: |
+        Registers a new voice capsule (*Kotodama*, 1 to 5 minutes) recorded live or uploaded from
+        the device gallery. Duration (`durationSeconds`) and size (`fileSizeMb`) are calculated
+        automatically by the client.
       tags:
         - Podcasts
       requestBody:
@@ -1047,6 +1064,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoPodcastIn'
+            examples:
+              fullPodcast:
+                $ref: '#/components/examples/ExamplePodcatsAllFields'
+              minimalPodcast:
+                $ref: '#/components/examples/ExampleMinimalFields'
       responses:
         '201':
           description: Podcast created successfully
@@ -1054,27 +1076,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
+              examples:
+                fullPodcastCreated:
+                  $ref: '#/components/examples/ExamplePostPodcastOutFull'
+                minimalPodcastCreated:
+                  $ref: '#/components/examples/ExamplePostPodcastOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted podcast data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                podcastFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestPodcatsFieldMissing'
+                podcastInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestPodcatsInvalidFormat'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /podcasts/{podcastId}:
+    parameters:
+      - name: podcastId
+        in: path
+        description: Unique identifier of the podcast
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        examples:
+          podcastId1:
+            summary: Podcast ID 1 (Sunset thoughts by the Ebro)
+            value: 1
+          podcastId2:
+            summary: Podcast ID 2 (A normal day in Zaragoza)
+            value: 2
     get:
       summary: Get podcast by ID
+      description: Returns the complete details of a single podcast (*Kotodama*) by its `podcastId`.
       tags:
         - Podcasts
-      parameters:
-        - name: podcastId
-          in: path
-          description: Unique identifier of the podcast
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '200':
           description: Podcast retrieved successfully
@@ -1082,6 +1126,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
+              examples:
+                fullPodcast:
+                  $ref: '#/components/examples/ExamplePostPodcastOutFull'
+                minimalPodcast:
+                  $ref: '#/components/examples/ExamplePostPodcastOutMinimal'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1091,25 +1140,25 @@ paths:
 
     put:
       summary: Update an existing podcast
-      description: Updates the information of an existing podcast
+      description: |
+        Updates the title, cover, visibility (`isPublic`), emotion, or anchored spot of an existing podcast.
+        The operation is rejected with `409 Conflict` if:
+        - The new `title` already belongs to another podcast.
+        - The request attempts to reassign `userId` to a different owner.
       tags:
         - Podcasts
-      parameters:
-        - name: podcastId
-          in: path
-          description: Unique ID of the podcast to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
-        description: Update podcast data
+        description: Updated podcast data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoPodcastIn'
+            examples:
+              fullPodcast:
+                $ref: '#/components/examples/ExamplePodcatsAllFields'
+              minimalPodcast:
+                $ref: '#/components/examples/ExampleMinimalFields'
       responses:
         '200':
           description: Podcast updated successfully
@@ -1117,29 +1166,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoPodcastOut'
+              examples:
+                fullPodcastUpdated:
+                  $ref: '#/components/examples/ExamplePutPodcastOutFull'
+                minimalPodcastUpdated:
+                  $ref: '#/components/examples/ExamplePutPodcastOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted podcast data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                podcastFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestPodcatsFieldMissing'
+                podcastInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestPodcatsInvalidFormat'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with unique podcast title or ownership rules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                duplicatePodcastTitle:
+                  $ref: '#/components/examples/ExampleConflictPodcastDuplicateTitle'
+                ownerChangeNotAllowed:
+                  $ref: '#/components/examples/ExampleConflictPodcastOwnerChange'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     delete:
       summary: Delete an existing podcast
-      description: Deletes a podcast by ID
+      description: |
+        Deletes a podcast (*Kotodama*) by ID.
+        Deletion is rejected with `409 Conflict` (`ON DELETE RESTRICT`) if:
+        - The podcast is currently featured in an active Sound Route (`Route`).
+        - The podcast still has community Notes (*Tanzaku*) attached to it (`note.podcastId`).
       tags:
         - Podcasts
-      parameters:
-        - name: podcastId
-          in: path
-          description: Unique ID of the podcast to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: Podcast deleted successfully
@@ -1148,7 +1215,115 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Podcast cannot be deleted because it is referenced by active routes or notes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                podcastInActiveRoute:
+                  $ref: '#/components/examples/ExampleConflictPodcastInRoute'
+                podcastHasAttachedNotes:
+                  $ref: '#/components/examples/ExampleConflictPodcastHasNotes'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /users/{userId}/podcasts:
+    get:
+      summary: Get podcasts by user (optionally filtered)
+      description: |
+        Returns the voice capsules (*Kotodama*) recorded or uploaded by a specific user (`userId`)
+        in **Otodama**, supporting optional query filters (`isPublic`, `emotionId`, and `spotId`).
+
+        The endpoint supports the following use cases:
+
+        - **All user podcasts (Kakurega):** Without query parameters, returns every podcast owned by
+          the user (both public map capsules and private capsules with `isPublic: false`).
+        - **Filter by visibility (`?isPublic=true` / `false`):** Separates public community podcasts
+          from private *Kakurega* voice reflections.
+        - **Filter by emotion (`?emotionId=4`):** Returns only the user's podcasts linked to a
+          specific emotion (*Kokoro*).
+        - **Filter by spot (`?spotId=4`):** Returns only the user's podcasts recorded at a specific
+          map spot (*Ibasho*).
+        - **Combined filters:** Parameters can be combined (e.g., `?isPublic=true&emotionId=4`).
+          Returns `[]` when no podcasts match the criteria.
+      tags:
+        - Podcasts
+      parameters:
+        - name: userId
+          in: path
+          description: Identify the owner of the podcasts
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            user2:
+              summary: User 2 (Berto)
+              value: 2
+            user1:
+              summary: User 1 (Santiago)
+              value: 1
+        - name: isPublic
+          in: query
+          description: Filter podcasts by public (`true`) or private (`false`) visibility
+          required: false
+          schema:
+            type: boolean
+          examples:
+            publicOnly:
+              summary: Public podcasts only
+              value: true
+            privateOnly:
+              summary: Private Kakurega podcasts only
+              value: false
+        - name: emotionId
+          in: query
+          description: Filter podcasts by linked emotion ID
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            healingEmotion:
+              summary: Emotion 4 (Healing)
+              value: 4
+            calmEmotion:
+              summary: Emotion 1 (Calm)
+              value: 1
+        - name: spotId
+          in: query
+          description: Filter podcasts by anchored spot ID
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            windLookout:
+              summary: Spot 4 (Wind Lookout)
+              value: 4
+            stoneBridge:
+              summary: Spot 3 (Stone Bridge)
+              value: 3
+      responses:
+        '200':
+          description: Podcasts by user retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoPodcastOut'
+              examples:
+                allPodcastsByUser:
+                  $ref: '#/components/examples/ExampleGetAllPodcastsByUser'
+                publicPodcastsByUser:
+                  $ref: '#/components/examples/ExampleGetQueryPodcastsPublic'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1487,7 +1662,7 @@ components:
             - id
           properties:
             id:
-              type: number
+              type: integer
               format: int64
               description: Unique UserID
               example: 3
@@ -1546,7 +1721,7 @@ components:
           example: Those little moments that add up to smiles
         energyLevel:
           type: integer
-          format: int64
+          format: int32
           minimum: 0
           maximum: 10
           description: Energy level scale of an emotion
@@ -1644,7 +1819,7 @@ components:
           example: https://www.deezer.com/track/29384729
         durationSeconds:
           type: integer
-          format: int64
+          format: int32
           minimum: 0
           description: Total duration in seconds
           example: 207
@@ -1731,7 +1906,7 @@ components:
         name:
           type: string
           maxLength: 100
-          minium: 3
+          minLength: 3
           description: >
             Custom name assigned to a spot.
             **It must be unique**; if another record with this name already exists,
@@ -1805,9 +1980,11 @@ components:
       required:
         - title
         - audioUrl
+        - userId
       properties:
         title:
           type: string
+          minLength: 3
           maxLength: 150
           description: >
             Custom title assigned to a podcast by the user.
@@ -1832,20 +2009,24 @@ components:
           minimum: 0
           description: Size of the uploaded file in MB
           example: 7.5
+        durationSeconds:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 300
+          description: >
+            Total duration of the podcast audio in seconds (1 to 5 minutes, calculated automatically by the client from the recorded or
+            uploaded file)
+          example: 185
         isPublic:
           type: boolean
           description: Private or public on the map
           example: true
         # Relations
         userId:
-          type: [ 'integer', 'null' ]
+          type: integer
           format: int64
           description: User to whom the podcast belongs
-          example: 2
-        songId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A podcast can refer to a song
           example: 2
         emotionId:
           type: [ 'integer', 'null' ]
@@ -1857,16 +2038,6 @@ components:
           format: int64
           description: A podcast can refer to a spot
           example: 4
-        noteId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A podcast can refer to a note
-          example: 2
-        routeId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A podcast can refer to a route
-          example: 1
 
     DtoPodcastOut:
       allOf:
@@ -1887,30 +2058,16 @@ components:
               format: date
               description: Date when the podcast was registered
               example: '2026-04-14'
-            users:
-              type: array
-              items:
+            user:
                 $ref: '#/components/schemas/DtoUserSummary'
-            songs:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSongSummary'
-            emotions:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoEmotionSummary'
-            spots:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSpotSummary'
-            notes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoNoteSummary'
-            routes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoRouteSummary'
+            emotion:
+              oneOf:
+                - $ref: '#/components/schemas/DtoEmotionSummary'
+                - type: 'null'
+            spot:
+              oneOf:
+                - $ref: '#/components/schemas/DtoSpotSummary'
+                - type: 'null'
         - $ref: '#/components/schemas/DtoPodcastIn'
 
     #----------------------------------------------------
@@ -2303,6 +2460,7 @@ components:
       properties:
         errorCode:
           type: integer
+          format: int32
           example: 400
         errorMessage:
           type: string
@@ -2322,6 +2480,7 @@ components:
       properties:
         errorCode:
           type: integer
+          format: int32
           example: 404
         errorMessage:
           type: string
@@ -2340,6 +2499,7 @@ components:
       properties:
         errorCode:
           type: integer
+          format: int32
           example: 409
         errorMessage:
           type: string
@@ -2358,7 +2518,7 @@ components:
       properties:
         errorCode:
           type: integer
-          format: int64
+          format: int32
           description: Http status code
           example: 500
         errorMessage:
@@ -2371,7 +2531,6 @@ components:
           description: Map with technical error details (usually empty in production)
           example:
             server: An unexpected error occurred while processing the request
-
 
   #----------------------------------------------------
   # REUSABLE RESPONSES (components/responses)
@@ -2415,7 +2574,7 @@ components:
 
 
     InternalServerError:
-      description: Internal Server Error
+      description: Internal Server Error. An unexpected error occurred while processing the request.
       content:
         application/json:
           schema:
@@ -2425,7 +2584,6 @@ components:
               $ref: '#/components/examples/ExampleInternalError1'
             unhandledException:
               $ref: '#/components/examples/ExampleInternalError2'
-
 
   #----------------------------------------------------
   # EXAMPLES (components/examples)
@@ -2908,6 +3066,7 @@ components:
         errorMessage: "Validation Error"
         errors:
           - "Field 'name' is required"
+          - "Field 'userId is required'"
 
     ExampleBadRequestEmotionsInvalidFormat:
       summary: Invalid formats or lengths
@@ -3436,7 +3595,6 @@ components:
         emotionId: 9
         spotId: 4
 
-
     # --- 409 Conflict - Songs (PUT & DELETE) ---
     ExampleConflictSongOwnerChange:
       summary: Song owner cannot be reassigned
@@ -3785,9 +3943,9 @@ components:
       value: [ ]
     # --- POST/ spots (RequestBody - DtoPostIn: name, city, latitude,longitude...)
     ExampleSpotAllFields:
-     summary: Create a new Spot full fields
+     summary: Create our Update Spot full fields
+     description: Request body with all required and optional fields.
      value:
-      description: Request body with all required and optional fields.
       name: Wind Lookout
       city: Zaragoza
       latitude: 41.65606
@@ -3820,6 +3978,7 @@ components:
           - "Field 'city' is required"
           - "Field 'latitude' is required"
           - "Field 'longitude' is required"
+          - "Field 'userId is required'"
 
     ExampleBadRequestSpotInvalidFormat:
       summary: Invalid formats or lengths
@@ -3978,7 +4137,6 @@ components:
           isIndoor: false
           userId: 2
 
-
     # --- 409 Conflict - Spot ( PUT & DELETE) ---
     ExampleConflictSpotDuplicateName:
       summary: Spot name already exists
@@ -4021,7 +4179,381 @@ components:
         errors:
           spotId: "Cannot delete spot with ID 4 because it still has associated songs, podcasts, or notes"
 
+    # PODCATS
+    # --- GET /podcats (Response 200 OK - DtoPodcatOut: id, contentType, createdAt, user ...)
+    ExampleGetAllPodcasts:
+      summary: All public community podcasts (Kotodama)
+      description: |
+        Returns all public voice capsules (`isPublic: true`) shared across **Otodama** by different users (`Berto`, `Santiago`, and `Hana`). Private
+        podcasts kept in a user's *Kakurega* (`isPublic: false`) are excluded.
+      value:
+        - id: 1
+          contentType: "PODCAST"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spot:
+            id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+          title: "Sunset thoughts by the Ebro"
+          audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+          coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg"
+          fileSizeMb: 2.9
+          durationSeconds: 185
+          isPublic: true
+          userId: 2
+          emotionId: 4
+          spotId: 4
+        - id: 2
+          contentType: "PODCAST"
+          createdAt: "2026-12-06"
+          user:
+            id: 1
+            userName: "Santiago"
+            avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+          emotion:
+            id: 2
+            name: "Nostalgia"
+            hexColor: "#9D85C4"
+          spot:
+            id: 2
+            name: "El Pilar Square"
+            city: "Zaragoza"
+          title: "A normal day in Zaragoza"
+          audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
+          coverUrl: null
+          fileSizeMb: 2.2
+          durationSeconds: 140
+          isPublic: true
+          userId: 1
+          emotionId: 2
+          spotId: 2
+        - id: 3
+          contentType: "PODCAST"
+          createdAt: "2026-12-08"
+          user:
+            id: 3
+            userName: "Hana"
+            avatarUrl: null
+          emotion:
+            id: 1
+            name: "Calm"
+            hexColor: "#6FA8DC"
+          spot:
+            id: 8
+            name: "Philosopher's Path"
+            city: "Kyoto"
+          title: "Rain sounds along the canal"
+          audioUrl: "https://cdn.otodama.com/podcasts/rain-canal-kyoto.m4a"
+          coverUrl: "https://cdn.otodama.com/podcasts/covers/kyoto-rain.jpg"
+          fileSizeMb: 4.3
+          durationSeconds: 275
+          isPublic: true
+          userId: 3
+          emotionId: 1
+          spotId: 8
 
+    ExampleGetPodcastsEmpty:
+      summary: Empty public podcast list
+      description: |
+        Returns an empty list when no public podcasts (`isPublic: true`) have been published in Otodama yet.
+      value: [ ]
+    # --- POST/ podcats (RequestBody - DtoPodcatsIn: title, audioUrl, coverUrl...)
+    ExamplePodcatsAllFields:
+      summary: Create our Update podcats full fields.
+      description: Request body with all required and optional fields
+      value:
+        title: Sunset thoughts by the Ebro
+        audioUrl: https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a
+        coverUrl: https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg
+        fileSizeMb: 2.9
+        durationSeconds: 185
+        isPublic: true
+        userId: 2
+        emotionId: 4
+        spotId: 4
+
+    ExampleMinimalFields:
+      summary: Create our Update podcats minimal fields.
+      description: Request body with minimal  fields
+      value:
+        title: A normal day in Zaragoza
+        audioUrl: https://cdn.otodama.com/podcasts/a-normal-day.mp3
+        coverUrl: null
+        fileSizeMb: 2.2
+        durationSeconds: 140
+        isPublic: true
+        userId: 1
+        emotionId: null
+        spotId: null
+
+    # --- 400 Bad request (Validation Error) - Podcats ---
+    ExampleBadRequestPodcatsFieldMissing:
+      summary: Mandatory fields are missing
+      description: Occurs when the client omits properties marked as required in the DTO.
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          - "Field 'title' is required"
+          - "Field 'audioUrl' is required"
+          - "Field 'userId' is required"
+
+    ExampleBadRequestPodcatsInvalidFormat:
+      summary: Invalid formats or lengths
+      description: Occurs when data does not meet minimum length or format constraints.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          title: "Field 'title' must be between 3 and 150 characters"
+          audioUrl: "Field 'audioUrl' must be a valid URI"
+          coverUrl: "Field 'coverUrl' must be a valid URI"
+          fileSizeMb: "Field 'fileSizeMb' must be greater than or equal to 0"
+          durationSeconds: "Field 'durationSeconds' must be between 1 and 300 seconds"
+
+
+    # --- POST /podcasts (Response 201 Created) & GET /podcasts/{podcastId} (Response 200 OK) - DtoPodcastOut ---
+    ExamplePostPodcastOutFull:
+      summary: Podcast with all fields
+      description: |
+        Returns the persisted voice capsule (*Kotodama*) with all fields, emotion, and map spot populated.
+      value:
+        id: 1
+        contentType: "PODCAST"
+        createdAt: "2026-12-04"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spot:
+          id: 4
+          name: "Wind Lookout"
+          city: "Zaragoza"
+        title: "Sunset thoughts by the Ebro"
+        audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+        coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg"
+        fileSizeMb: 2.9
+        durationSeconds: 185
+        isPublic: true
+        userId: 2
+        emotionId: 4
+        spotId: 4
+
+    ExamplePostPodcastOutMinimal:
+      summary: Podcast with minimal fields
+      description: |
+        Returns the persisted voice capsule (*Kotodama*) when optional cover, emotion, and spot were omitted (`null`).
+      value:
+        id: 2
+        contentType: "PODCAST"
+        createdAt: "2026-12-06"
+        user:
+          id: 1
+          userName: "Santiago"
+          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        emotion: null
+        spot: null
+        title: "A normal day in Zaragoza"
+        audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
+        coverUrl: null
+        fileSizeMb: 2.2
+        durationSeconds: 140
+        isPublic: true
+        userId: 1
+        emotionId: null
+        spotId: null
+
+    # --- PUT /podcasts/{podcastId} (Response 200 OK - DtoPodcastOut) ---
+    ExamplePutPodcastOutFull:
+      summary: Updated podcast with all fields
+      description: |
+        200 OK response returning podcast ID 1 after updating its title, emotion, and cover image.
+      value:
+        id: 1
+        contentType: "PODCAST"
+        createdAt: "2026-12-04"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 1
+          name: "Calm"
+          hexColor: "#6FA8DC"
+        spot:
+          id: 4
+          name: "Wind Lookout"
+          city: "Zaragoza"
+        title: "Golden hour reflections by the Ebro"
+        audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+        coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-golden-hour.jpg"
+        fileSizeMb: 2.9
+        durationSeconds: 185
+        isPublic: true
+        userId: 2
+        emotionId: 1
+        spotId: 4
+
+    ExamplePutPodcastOutMinimal:
+      summary: Updated podcast with minimal fields
+      description: |
+        200 OK response returning podcast ID 2 after updating visibility while keeping optional fields as `null`.
+      value:
+        id: 2
+        contentType: "PODCAST"
+        createdAt: "2026-12-06"
+        user:
+          id: 1
+          userName: "Santiago"
+          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        emotion: null
+        spot: null
+        title: "A normal day in Zaragoza"
+        audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
+        coverUrl: null
+        fileSizeMb: 2.2
+        durationSeconds: 140
+        isPublic: false
+        userId: 1
+        emotionId: null
+        spotId: null
+
+    # --- 409 Conflict - Podcasts (PUT & DELETE) ---
+    ExampleConflictPodcastDuplicateTitle:
+      summary: Podcast title already exists
+      description: |
+        Occurs when attempting to update a podcast using a `title` that already belongs to another podcast.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          title: "A podcast with the title 'Sunset thoughts by the Ebro' already exists"
+
+    ExampleConflictPodcastOwnerChange:
+      summary: Podcast owner cannot be reassigned
+      description: |
+        Occurs when attempting to change `userId` on an existing podcast to transfer ownership to another user.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          userId: "Podcast ownership cannot be transferred to a different user"
+
+    ExampleConflictPodcastInRoute:
+      summary: Podcast belongs to an active Sound Route
+      description: |
+        Occurs when attempting to delete a podcast (e.g., ID 1) that is currently featured as a stop in an active Sound Route (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          podcastId: "Cannot delete podcast with ID 1 because it belongs to an active Sound Route. Remove it from the route first"
+
+    ExampleConflictPodcastHasNotes:
+      summary: Podcast still has attached Notes (Tanzaku)
+      description: |
+        Occurs when attempting to delete a podcast (e.g., ID 2) while community Notes (*Tanzaku*) still reference it (`note.podcastId`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          podcastId: "Cannot delete podcast with ID 2 because it still has attached community notes"
+
+    # --- GET /users/{userId}/podcasts (Response 200 OK - DtoPodcastOut) ---
+    ExampleGetAllPodcastsByUser:
+      summary: All podcasts saved by user 2 (public and private)
+      description: |
+        Returns all voice capsules (*Kotodama*) created by user `2` (`Berto`), including both public map podcasts (`isPublic: true`) and private
+        *Kakurega* recordings (`isPublic: false`).
+      value:
+        - id: 1
+          contentType: "PODCAST"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spot:
+            id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+          title: "Sunset thoughts by the Ebro"
+          audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+          coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg"
+          fileSizeMb: 2.9
+          durationSeconds: 185
+          isPublic: true
+          userId: 2
+          emotionId: 4
+          spotId: 4
+        - id: 4
+          contentType: "PODCAST"
+          createdAt: "2026-12-07"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 9
+            name: "Comfort"
+            hexColor: "#C8A97E"
+          spot: null
+          title: "Late night voice diary"
+          audioUrl: "https://cdn.otodama.com/podcasts/late-night-diary.m4a"
+          coverUrl: null
+          fileSizeMb: 1.8
+          durationSeconds: 112
+          isPublic: false
+          userId: 2
+          emotionId: 9
+          spotId: null
+
+    ExampleGetQueryPodcastsPublic:
+      summary: Public podcasts of user 2 (isPublic=true)
+      description: |
+        Response when filtering with `GET /users/2/podcasts?isPublic=true`. Returns only the user's public voice capsules, excluding private
+        *Kakurega* recordings (such as ID 4).
+      value:
+        - id: 1
+          contentType: "PODCAST"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spot:
+            id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+          title: "Sunset thoughts by the Ebro"
+          audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+          coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg"
+          fileSizeMb: 2.9
+          durationSeconds: 185
+          isPublic: true
+          userId: 2
+          emotionId: 4
+          spotId: 4
 
     # ERRORS
     # 400 Bad Request: Validation error
