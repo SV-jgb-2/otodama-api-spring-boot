@@ -1,0 +1,8 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Validation Error",
+  "errors": {
+    "userName": "Field 'userName' is required",
+    "password": "Field 'password' is required"
+  }
+}

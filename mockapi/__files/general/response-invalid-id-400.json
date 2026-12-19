@@ -1,0 +1,7 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Bad Request",
+  "errors": {
+  "id": "Parameter 'id' must be a positive integer greater than 0"
+  }
+}

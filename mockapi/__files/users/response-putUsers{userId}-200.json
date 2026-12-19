@@ -1,0 +1,9 @@
+{
+  "id": 2,
+  "email": "berto@otodama.com",
+  "role": "USER_ROLE",
+  "isActive": true,
+  "createdAt": "2026-12-06",
+  "userName": "Berto",
+  "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+}

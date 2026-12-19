@@ -1,0 +1,14 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "DELETE",
+    "urlPattern": "^/(users|emotions|songs|spots|podcasts|notes|routes)/2$"
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "general/response-conflict-state-409.json"
+  }
+}

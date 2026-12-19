@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "userId": "Cannot delete user with ID 2 because they still have associated songs, spots, podcasts, notes, or routes"
+  }
+}

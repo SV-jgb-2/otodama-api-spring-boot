@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+  "resource": "A resource with the provided unique identifier already exists"
+  }
+}

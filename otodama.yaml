@@ -93,7 +93,16 @@ paths:
                 getUsersEmpty:
                   $ref: "#/components/examples/ExampleGetUsersOutEmpty"
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Invalid query parameter format or value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                invalidIsActive:
+                  $ref: '#/components/examples/ExampleBadRequestUsersInvalidIsActive'
+                invalidRole:
+                  $ref: '#/components/examples/ExampleBadRequestUsersInvalidRole'
         '500':
           $ref: '#/components/responses/InternalServerError'
     post:
@@ -231,7 +240,16 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with business rules or referential integrity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                userHasContent:
+                  $ref: '#/components/examples/ExampleConflictUserHasContent'
+                adminUserDelete:
+                  $ref: '#/components/examples/ExampleConflictAdminUserDelete'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -3153,6 +3171,43 @@ components:
           userName: "Field 'userName' must be between 3 and 50 characters"
           password: "Field 'password' must be at least 8 characters long"
           avatarUrl: "Field 'avatarUrl' must be a valid URI"
+
+    ExampleBadRequestUsersInvalidIsActive:
+      summary: Invalid boolean filter value
+      description: Occurs when a non-boolean value is passed to the isActive query parameter.
+      value:
+        errorCode: 400
+        errorMessage: "Bad Request"
+        errors:
+          isActive: "Parameter 'isActive' must be a valid boolean (true or false)"
+
+    ExampleBadRequestUsersInvalidRole:
+      summary: Invalid role filter value
+      description: Occurs when an unrecognized role value is passed to the role query parameter.
+      value:
+        errorCode: 400
+        errorMessage: "Bad Request"
+        errors:
+          role: "Parameter 'role' must be either 'USER_ROLE' or 'ADMIN_ROLE'"
+
+    # --- 409 Conflict - Users (DELETE) ---
+    ExampleConflictUserHasContent:
+      summary: User still has associated content
+      description: Occurs when trying to delete a user who still owns songs, spots, podcasts, notes, or sound routes.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          userId: "Cannot delete user with ID 2 because they still have associated songs, spots, podcasts, notes, or routes"
+
+    ExampleConflictAdminUserDelete:
+      summary: Protected administrator account
+      description: Occurs when attempting to delete an administrator account via the public API.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          role: "Administrator accounts (role=ADMIN_ROLE) cannot be deleted"
 
 
     # ====================================================

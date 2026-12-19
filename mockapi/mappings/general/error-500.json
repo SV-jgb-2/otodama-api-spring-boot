@@ -12,10 +12,8 @@
   "response": {
     "status": 500,
     "headers": {
-      "Content-type": "application/json"
+      "Content-Type": "application/json"
     },
     "bodyFileName": "general/response-error-500.json"
   }
-
-
 }

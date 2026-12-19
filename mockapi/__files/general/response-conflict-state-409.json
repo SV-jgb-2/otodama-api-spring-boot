@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+  "state": "the operation cannot be completed due to the current state of the resource"
+  }
+}

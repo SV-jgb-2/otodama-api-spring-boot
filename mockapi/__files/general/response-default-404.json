@@ -1,0 +1,7 @@
+{
+  "errorCode": 404,
+  "errorMessage": "Not Found",
+  "errors": {
+  "endpoint": "The requested endpoint does not exits in Otodama Mock API"
+  }
+}

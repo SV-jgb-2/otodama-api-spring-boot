@@ -1,0 +1,7 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Bad Request",
+  "errors": {
+    "isActive": "Parameter 'isActive' must be a valid boolean (true or false)"
+  }
+}

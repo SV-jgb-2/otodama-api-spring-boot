@@ -1,0 +1,9 @@
+{
+  "id": 1,
+  "email": "santiago@otodama.com",
+  "role": "USER_ROLE",
+  "isActive": true,
+  "createdAt": "2026-12-06",
+  "userName": "Santiago",
+  "avatarUrl": "https://cdn.otodama.com/avatars/santi.jpg"
+}

@@ -1,0 +1,7 @@
+{
+  "errorCode": 404,
+  "errorMessage": "Not Found",
+  "errors": {
+  "resource": "The requested resource was not found"
+  }
+}

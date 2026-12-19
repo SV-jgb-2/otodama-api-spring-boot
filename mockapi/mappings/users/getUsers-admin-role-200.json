@@ -2,9 +2,9 @@
   "priority": 1,
   "request": {
     "method": "GET",
-    "urlPat": "/users",
+    "urlPath": "/users",
     "queryParameters": {
-      "isActive": {
+      "role": {
         "equalTo": "ADMIN_ROLE"
       }
     }

@@ -1,7 +1,7 @@
 {
   "errorCode": 500,
   "errorMessage": "Internal Server Error",
-  "errors": [
-    "Database connection timeout after 5000ms"
-  ]
+  "errors": {
+  "server": "Service temporarily unavailable. Please try again later"
+  }
 }

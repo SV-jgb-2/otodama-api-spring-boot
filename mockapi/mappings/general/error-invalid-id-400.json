@@ -1,0 +1,14 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "ANY",
+    "urlPattern": "^/(users|emotions|songs|spots|podcasts|notes|routes)/(?![1-9][0-9]*$)[^/?]+$"
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "general/response-invalid-id-400.json"
+  }
+}
