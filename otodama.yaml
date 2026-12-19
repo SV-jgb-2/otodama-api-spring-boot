@@ -3140,8 +3140,8 @@ components:
         errorCode: 400
         errorMessage: "Validation Error"
         errors:
-          - "Field 'userName' is required"
-          - "Field 'password' is required"
+          userName: "Field 'userName' is required"
+          password: "Field 'password' is required"
 
     ExampleBadRequestUsersInvalidFormat:
       summary: Invalid formats or lengths
@@ -3150,9 +3150,9 @@ components:
         errorCode: 400
         errorMessage: "Validation failed"
         errors:
-          - "Field 'userName' must be between 3 and 50 characters"
-          - "Field 'password' must be at least 8 characters long"
-          - "Field 'avatarUrl' must be a valid URI"
+          userName: "Field 'userName' must be between 3 and 50 characters"
+          password: "Field 'password' must be at least 8 characters long"
+          avatarUrl: "Field 'avatarUrl' must be a valid URI"
 
 
     # ====================================================
@@ -3459,8 +3459,8 @@ components:
         errorCode: 400
         errorMessage: "Validation Error"
         errors:
-          - "Field 'name' is required"
-          - "Field 'userId is required'"
+          name: "Field 'name' is required"
+          userId: "Field 'userId' is required"
 
     ExampleBadRequestEmotionsInvalidFormat:
       summary: Invalid formats or lengths
@@ -3469,10 +3469,10 @@ components:
         errorCode: 400
         errorMessage: "Validation failed"
         errors:
-          - "Field 'name' must be between 3 and 100 characters"
-          - "Field 'description' must be at least 500 characters long"
-          - "Field 'iconUrl' must be a valid URI"
-          - "field 'energyLevel mut be between number 0 and 10"
+          name: "Field 'name' must be between 3 and 100 characters"
+          description: "Field 'description' must be at most 500 characters long"
+          iconUrl: "Field 'iconUrl' must be a valid URI"
+          energyLevel: "Field 'energyLevel' must be a number between 0 and 10"
 
     # --- 409 Conflict - Emotions (PUT & DELETE) ---
     ExampleConflictEmotionDuplicateName:
@@ -4535,11 +4535,11 @@ components:
         errorCode: 400
         errorMessage: "Validation Error"
         errors:
-          - "Field 'name' is required"
-          - "Field 'city' is required"
-          - "Field 'latitude' is required"
-          - "Field 'longitude' is required"
-          - "Field 'userId is required'"
+          name: "Field 'name' is required"
+          city: "Field 'city' is required"
+          latitude: "Field 'latitude' is required"
+          longitude: "Field 'longitude' is required"
+          userId: "Field 'userId' is required"
 
     ExampleBadRequestSpotInvalidFormat:
       summary: Invalid formats or lengths
@@ -4548,10 +4548,10 @@ components:
         errorCode: 400
         errorMessage: "Validation failed"
         errors:
-          - "Field 'name' must be between 3 and 100 characters"
-          - "Field 'city' must be at least 100 characters long"
-          - "Field 'iconUrl' must be a valid URI"
-          - "field 'acousticQuality is type float and greater than zero"
+          name: "Field 'name' must be between 3 and 100 characters"
+          city: "Field 'city' must be at most 100 characters long"
+          imageUrl: "Field 'imageUrl' must be a valid URI"
+          acousticQuality: "Field 'acousticQuality' must be a float greater than zero"
 
     # --- 409 Conflict - Spots (PUT & DELETE) ---
     ExampleConflictSpotDuplicateName:
@@ -4914,9 +4914,9 @@ components:
         errorCode: 400
         errorMessage: "Validation Error"
         errors:
-          - "Field 'title' is required"
-          - "Field 'audioUrl' is required"
-          - "Field 'userId' is required"
+          title: "Field 'title' is required"
+          audioUrl: "Field 'audioUrl' is required"
+          userId: "Field 'userId' is required"
 
     ExampleBadRequestPodcatsInvalidFormat:
       summary: Invalid formats or lengths
@@ -5978,7 +5978,7 @@ components:
         errorCode: 400
         errorMessage: "Bad Request"
         errors:
-          - "Parameter 'Id' must be a valid integer"
+          id: "Parameter 'id' must be a valid integer"
 
     InvalidIdValue:
       summary: ID value out of range
@@ -5987,7 +5987,7 @@ components:
         errorCode: 400
         errorMessage: "Bad Request"
         errors:
-          - "Parameter 'Id' must be a positive integer greater than 0"
+          id: "Parameter 'id' must be a positive integer greater than 0"
 
     # --- 404 Not Found ---
     NonExistentResourceId:
@@ -5997,7 +5997,7 @@ components:
         errorCode: 404
         errorMessage: "Not Found"
         errors:
-          - "The requested resource with ID 9999 was not found"
+          resource: "The requested resource was not found"
 
     DeletedResource:
       summary: Deleted resource
@@ -6006,7 +6006,7 @@ components:
         errorCode: 404
         errorMessage: "Not Found"
         errors:
-          - "The requested resource no longer exists or has been deleted"
+          resource: "The requested resource no longer exists or has been deleted"
 
     # --- 409 Conflict (Generic) ---
     DuplicateResource:
@@ -6016,7 +6016,7 @@ components:
         errorCode: 409
         errorMessage: "Conflict"
         errors:
-          - "A resource with the provided unique identifier already exists"
+          resource: "A resource with the provided unique identifier already exists"
 
     InvalidResourceState:
       summary: Conflict with the current state of the resource
@@ -6025,17 +6025,17 @@ components:
         errorCode: 409
         errorMessage: "Conflict"
         errors:
-          - "The operation cannot be completed due to the current state of the resource"
+          state: "The operation cannot be completed due to the current state of the resource"
 
     # --- 500 Internal Server Error ---
     ExampleInternalError1:
       summary: Database connection error
-      description: Occurs when the server loses its connection to the database engine
+      description: Occurs when the server loses its connection
       value:
         errorCode: 500
         errorMessage: "Internal Server Error"
         errors:
-          - "Database connection timeout after 5000ms"
+          server: "Service temporarily unavailable. Please try again later"
 
     ExampleInternalError2:
       summary: Unhandled exception on the server
@@ -6044,5 +6044,5 @@ components:
         errorCode: 500
         errorMessage: "Internal Server Error"
         errors:
-          - "Unexpected null pointer exception while processing request"
-          - "contact system administrator with trace ID: req-98765"
+          server: "An unexpected error occurred while processing the request"
+
