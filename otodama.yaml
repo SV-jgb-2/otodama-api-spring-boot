@@ -27,15 +27,57 @@ paths:
   # USERS
   /users:
     get:
-      summary: Returns a list off all application  users.
+      summary: Returns a list of application users (optionally filtered)
       description: |
-        Returns a list of all application users.
-        **Note:** This endpoint will only be used if an **administration** 
+        Returns application users in **Otodama**, supporting optional query filters
+        (`userName`, `role`, and `isActive`).
+
+        **Note:** This endpoint will only be used if an **administration**
         panel is developed for the **Otodama** application.
         Its use is contingent upon the implementation of such a panel and is not
         part of the mobile application's functional workflow.
       tags:
         - Users
+      parameters:
+        - name: userName
+          in: query
+          description: Filter users by display name
+          required: false
+          schema:
+            type: string
+          examples:
+            santiago:
+              summary: User Santiago
+              value: Santiago
+            berto:
+              summary: User Berto
+              value: Berto
+        - name: role
+          in: query
+          description: Filter users by role (`USER_ROLE` or `ADMIN_ROLE`)
+          required: false
+          schema:
+            type: string
+          examples:
+            standardUser:
+              summary: Standard users
+              value: USER_ROLE
+            adminUser:
+              summary: Administrators
+              value: ADMIN_ROLE
+        - name: isActive
+          in: query
+          description: Filter users by active (`true`) or inactive (`false`) account status
+          required: false
+          schema:
+            type: boolean
+          examples:
+            activeUsers:
+              summary: Active users only
+              value: true
+            inactiveUsers:
+              summary: Inactive users only
+              value: false
       responses:
         '200':
           description: Users retrieved successfully
@@ -50,6 +92,8 @@ paths:
                   $ref: "#/components/examples/ExampleGetUsersOut"
                 getUsersEmpty:
                   $ref: "#/components/examples/ExampleGetUsersOutEmpty"
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
     post:
@@ -102,9 +146,10 @@ paths:
         name: userId
         schema:
           type: integer
-          minium: 1
+          format: int64
+          minimum: 1
         required: true
-        description: Unique identifies of the user
+        description: Unique identifier of the user
         examples:
           userId1:
             summary: user 1
@@ -556,8 +601,7 @@ paths:
                   $ref: '#/components/examples/ExampleGetSongWithSpot'
                 getSong:
                   $ref: '#/components/examples/ExampleGetSong'
-
-
+                    
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -570,7 +614,7 @@ paths:
       description: |
         Updates the metadata, custom name, emotion, visibility (`isPublic`), or map spot of an existing song.
         The operation is rejected with `409 Conflict` if:
-        - The request attempts to reassign the song to a different owner (`userId` cannot be changed).
+        - The same user already has this song (`title` + `artistName`) anchored to the target `spotId`.
         - The request attempts to set `isPublic: false` while the song is featured in an active public Sound Route (`Route`).
       tags:
         - Songs
@@ -612,14 +656,14 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Conflict with song ownership or active Sound Route rules
+          description: Conflict with duplicate song in spot or active Sound Route rules
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Conflict'
               examples:
-                ownerChangeNotAllowed:
-                  $ref: '#/components/examples/ExampleConflictSongOwnerChange'
+                duplicateSongInSpot:
+                  $ref: '#/components/examples/ExampleConflictSongDuplicateInSpot'
                 privateSongInActiveRoute:
                   $ref: '#/components/examples/ExampleConflictSongPrivateInRoute'
         '500':
@@ -747,8 +791,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
-
-
   # SPOTS
   /spots:
     get:
@@ -797,15 +839,15 @@ paths:
                 $ref: '#/components/schemas/DtoSpotOut'
               examples:
                 fullSpot:
-                 $ref: '#/components/examples/ExampleOutPostFullSpot'
+                  $ref: '#/components/examples/ExampleOutPostFullSpot'
                 minimalSpot:
-                 $ref: '#/components/examples/ExampleOutPostFullSpot'
+                  $ref: '#/components/examples/ExampleOutPostSpot'
         '400':
-          description: Validation Error in submitted song data
+          description: Validation error in submitted spot data
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/BadRequest'
+                $ref: '#/components/schemas/BadRequest'
               examples:
                 badRequestSpotFieldMissing:
                   $ref: '#/components/examples/ExampleBadRequestSpotFieldMissing'
@@ -846,7 +888,7 @@ paths:
                 fullSpot:
                   $ref: '#/components/examples/ExampleOutPostFullSpot'
                 minimalSpot:
-                  $ref: '#/components/examples/ExampleOutPostFullSpot'
+                  $ref: '#/components/examples/ExampleOutPostSpot'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -860,7 +902,7 @@ paths:
       tags:
         - Spots
       requestBody:
-        description: Spot data to register
+        description: Spot data to update
         required: true
         content:
           application/json:
@@ -873,30 +915,40 @@ paths:
                 $ref: '#/components/examples/ExamplePostSpotMinimalFields'
       responses:
         '200':
-            description: Spot update successfully
-            content:
-              application/json:
-                schema:
-                  $ref: '#/components/schemas/DtoSpotOut'
-                examples:
-                  fullSpot:
-                    $ref: '#/components/examples/ExampleOutPostFullSpot'
-                  minimalSpot:
-                    $ref: '#/components/examples/ExampleOutPostFullSpot'
+          description: Spot updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DtoSpotOut'
+              examples:
+                fullSpot:
+                  $ref: '#/components/examples/ExampleOutPostFullSpot'
+                minimalSpot:
+                  $ref: '#/components/examples/ExampleOutPostSpot'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted spot data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                badRequestSpotFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestSpotFieldMissing'
+                badRequestSpotInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestSpotInvalidFormat'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description:  Conflict. The spot cannot be created or updated because another spot already has the same name or coordinates.
+          description: Conflict. The spot cannot be updated because another spot already has the same name or coordinates.
           content:
-           applicaton/json:
-            schema:
-              $ref: '#/components/responses/Conflict'
-              conflictSpotDuplicateName:
-                $ref: '#/components/examples/ExampleConflictSpotDuplicateName'
-              conflictSpotDuplicateCoordinates:
-                $ref: '#/components/examples/ExampleConflictSpotDuplicateCoordinates'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                conflictSpotDuplicateName:
+                  $ref: '#/components/examples/ExampleConflictSpotDuplicateName'
+                conflictSpotDuplicateCoordinates:
+                  $ref: '#/components/examples/ExampleConflictSpotDuplicateCoordinates'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -913,13 +965,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: | 
-            Conflict. The spot cannot be deleted because it is associated with a route or 
+          description: |
+            Conflict. The spot cannot be deleted because it is associated with a route or
             contains associated content.
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/Conflict'
+                $ref: '#/components/schemas/Conflict'
               examples:
                 conflictSpotInRoute:
                   $ref: '#/components/examples/ExampleConflictSpotInRoute'
@@ -1003,18 +1055,18 @@ paths:
              value: Banquito de Alcossebre
       responses:
         '200':
-          description: Return lis of spots by User. Supporting optional query filters.
+          description: Return list of spots by user, supporting optional query filters.
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoSpotOut'
-                examples:
-                  getAllSpotsByUser:
-                    $ref: '#/components/examples/ExampleGetAllSpotsByUser'
-                  getQuerySpotsCity:
-                    $ref: '#/components/examples/ExampleGetSpotsCityByUser'
+              examples:
+                getAllSpotsByUser:
+                  $ref: '#/components/examples/ExampleGetAllSpotsByUser'
+                getQuerySpotsCity:
+                  $ref: '#/components/examples/ExampleGetSpotsCityByUser'
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
@@ -1025,11 +1077,7 @@ paths:
     get:
       summary: Returns a list of all public community podcasts
       description: |
-        Returns all public voice capsules (*Kotodama*, `isPublic: true`) shared across **Otodama**.
-
-        - **Public visibility rule:** Private podcasts (`isPublic: false`, stored in each user's
-          personal *Kakurega*) are automatically excluded by the server (`findByIsPublicTrue()`).
-        - **Empty state:** Returns an empty array `[]` when no public podcasts have been published yet.
+        Returns all public voice capsules (*Kotodama*) shared across **Otodama**. Private podcasts (`isPublic: false`) are excluded.
       tags:
         - Podcasts
       responses:
@@ -1144,7 +1192,7 @@ paths:
         Updates the title, cover, visibility (`isPublic`), emotion, or anchored spot of an existing podcast.
         The operation is rejected with `409 Conflict` if:
         - The new `title` already belongs to another podcast.
-        - The request attempts to reassign `userId` to a different owner.
+        - The request attempts to set `isPublic: false` while the podcast is featured in an active public Sound Route (`Route`).
       tags:
         - Podcasts
       requestBody:
@@ -1185,7 +1233,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Conflict with unique podcast title or ownership rules
+          description: Conflict with unique podcast title or active Sound Route rules
           content:
             application/json:
               schema:
@@ -1193,8 +1241,8 @@ paths:
               examples:
                 duplicatePodcastTitle:
                   $ref: '#/components/examples/ExampleConflictPodcastDuplicateTitle'
-                ownerChangeNotAllowed:
-                  $ref: '#/components/examples/ExampleConflictPodcastOwnerChange'
+                privatePodcastInActiveRoute:
+                  $ref: '#/components/examples/ExampleConflictPodcastPrivateInRoute'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1330,7 +1378,9 @@ paths:
   # NOTES
   /notes:
     get:
-      summary: Returns a list of all application notes.
+      summary: Returns all public community notes
+      description: |
+        Returns all public notes (*Tanzaku*) shared across **Otodama**. Private notes (`isPublic: false`) are excluded.
       tags:
         - Notes
       responses:
@@ -1342,11 +1392,19 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoNoteOut'
+              examples:
+                allNotes:
+                  $ref: '#/components/examples/ExampleGetAllNotes'
+                emptyNotes:
+                  $ref: '#/components/examples/ExampleGetNotesEmpty'
         '500':
           $ref: '#/components/responses/InternalServerError'
-
     post:
-      summary: Register a new note
+      summary: Register a new note (Tanzaku)
+      description: |
+        Creates a new note (*Tanzaku*) optionally attached to **at most one target** (`spotId`,
+        `songId`, `podcastId`, or `routeId`) plus an optional `emotionId`.
+        Duplicate titles or multiple targets return `409 Conflict`.
       tags:
         - Notes
       requestBody:
@@ -1356,6 +1414,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoNoteIn'
+            examples:
+              fullNote:
+                $ref: '#/components/examples/ExamplePostNoteInFull'
+              minimalNote:
+                $ref: '#/components/examples/ExamplePostNoteInMinimal'
       responses:
         '201':
           description: Note created successfully
@@ -1363,27 +1426,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
+              examples:
+                fullNoteCreated:
+                  $ref: '#/components/examples/ExamplePostNoteOutFull'
+                minimalNoteCreated:
+                  $ref: '#/components/examples/ExamplePostNoteOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted note data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                noteFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestNotesFieldMissing'
+                noteInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestNotesInvalidFormat'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with unique note title or single-target rule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                duplicateNoteTitle:
+                  $ref: '#/components/examples/ExampleConflictNoteDuplicateTitle'
+                multipleTargetsNotAllowed:
+                  $ref: '#/components/examples/ExampleConflictNoteMultipleTargets'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /notes/{noteId}:
+    parameters:
+      - name: noteId
+        in: path
+        description: Unique identifier of the note
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        examples:
+          noteId1:
+            summary: Note ID 1 (On the riverbank, I wrote to myself)
+            value: 1
+          noteId2:
+            summary: Note ID 2 (Quiet bench facing the Ebro)
+            value: 2
     get:
       summary: Get note by ID
       tags:
         - Notes
-      parameters:
-        - name: noteId
-          in: path
-          description: Unique identifier of the note
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '200':
           description: Note retrieved successfully
@@ -1391,6 +1484,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
+              examples:
+                fullNote:
+                  $ref: '#/components/examples/ExamplePostNoteOutFull'
+                minimalNote:
+                  $ref: '#/components/examples/ExamplePostNoteOutMinimal'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1400,18 +1498,17 @@ paths:
 
     put:
       summary: Update an existing note
-      description: Updates the information of an existing note
+      description: |
+        Updates an existing note (*Tanzaku*) identified by `noteId` (title, message, optional image,
+        visibility `isPublic`, relevance score, emotion, or linked target).
+
+        The update succeeds (`200 OK`) as long as:
+        - A note with the given `noteId` exists (`404 Not Found` otherwise).
+        - Required fields and formats/ranges are valid (`400 Bad Request` otherwise).
+        - The new `title` is not already in use by another note and at most one target (`spotId`,
+          `songId`, `podcastId`, or `routeId`) is provided (`409 Conflict` otherwise).
       tags:
         - Notes
-      parameters:
-        - name: noteId
-          in: path
-          description: Unique ID of the note to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
         description: Update note data
         required: true
@@ -1419,6 +1516,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoNoteIn'
+            examples:
+              fullNote:
+                $ref: '#/components/examples/ExamplePostNoteInFull'
+              minimalNote:
+                $ref: '#/components/examples/ExamplePostNoteInMinimal'
       responses:
         '200':
           description: Note updated successfully
@@ -1426,29 +1528,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoNoteOut'
+              examples:
+                fullNoteUpdated:
+                  $ref: '#/components/examples/ExamplePutNoteOutFull'
+                minimalNoteUpdated:
+                  $ref: '#/components/examples/ExamplePutNoteOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted note data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                noteFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestNotesFieldMissing'
+                noteInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestNotesInvalidFormat'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with unique note title or single-target rule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                duplicateNoteTitle:
+                  $ref: '#/components/examples/ExampleConflictNoteDuplicateTitle'
+                multipleTargetsNotAllowed:
+                  $ref: '#/components/examples/ExampleConflictNoteMultipleTargets'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     delete:
       summary: Delete an existing note
-      description: Deletes a note by ID
+      description: Deletes a note (*Tanzaku*) by ID.
       tags:
         - Notes
-      parameters:
-        - name: noteId
-          in: path
-          description: Unique ID of the note to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: Note deleted successfully
@@ -1461,10 +1577,102 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /users/{userId}/notes:
+    get:
+      summary: Get notes by user (optionally filtered)
+      description: |
+        Returns the notes (*Tanzaku*) written by a specific user (`userId`) in **Otodama**,
+        supporting optional query filters (`isPublic`, `songId`, and `spotId`).
+
+        - **All user notes (Kakurega):** Without filters, returns both public and private notes.
+        - **Filter by visibility (`?isPublic=true` / `false`):** Separates public notes from private notes.
+        - **Filter by song (`?songId=2`) or spot (`?spotId=4`):** Returns only notes linked to that resource.
+      tags:
+        - Notes
+      parameters:
+        - name: userId
+          in: path
+          description: Identify the owner of the notes
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            user2:
+              summary: User 2 (Berto)
+              value: 2
+            user1:
+              summary: User 1 (Santiago)
+              value: 1
+        - name: isPublic
+          in: query
+          description: Filter notes by public (`true`) or private (`false`) visibility
+          required: false
+          schema:
+            type: boolean
+          examples:
+            publicOnly:
+              summary: Public notes only
+              value: true
+            privateOnly:
+              summary: Private Kakurega notes only
+              value: false
+        - name: songId
+          in: query
+          description: Filter notes linked to a specific song ID
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            song2:
+              summary: Song 2 (New Woman)
+              value: 2
+            song1:
+              summary: Song 1 (Fan de ti)
+              value: 1
+        - name: spotId
+          in: query
+          description: Filter notes anchored to a specific spot ID
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            spot4:
+              summary: Spot 4 (Wind Lookout)
+              value: 4
+            spot3:
+              summary: Spot 3 (Stone Bridge)
+              value: 3
+      responses:
+        '200':
+          description: Notes by user retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoNoteOut'
+              examples:
+                allNotesByUser:
+                  $ref: '#/components/examples/ExampleGetAllNotesByUser'
+                publicNotesByUser:
+                  $ref: '#/components/examples/ExampleGetQueryNotesPublic'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   # ROUTES
   /routes:
     get:
-      summary: Returns a list of all application routes.
+      summary: Returns all public sound routes (Michi)
+      description: |
+        Returns all public sound routes (*Michi*) shared across **Otodama**. Private draft routes (`isPublic: false`) are excluded.
       tags:
         - Routes
       responses:
@@ -1476,11 +1684,20 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DtoRouteOut'
+              examples:
+                allRoutes:
+                  $ref: '#/components/examples/ExampleGetAllRoutes'
+                emptyRoutes:
+                  $ref: '#/components/examples/ExampleGetRoutesEmpty'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     post:
-      summary: Register a new route
+      summary: Register a new sound route (Michi)
+      description: |
+        Creates a new sound route connecting at least 2 distinct map spots (`spotIds`), optionally
+        highlighting songs (`songIds`), podcasts (`podcastIds`), and a main emotion (`emotionId`).
+        New routes are always initialized with `isVerifiedTrail: false`.
       tags:
         - Routes
       requestBody:
@@ -1490,6 +1707,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoRouteIn'
+            examples:
+              fullRoute:
+                $ref: '#/components/examples/ExamplePostRouteInFull'
+              minimalRoute:
+                $ref: '#/components/examples/ExamplePostRouteInMinimal'
       responses:
         '201':
           description: Route created successfully
@@ -1497,27 +1719,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
+              examples:
+                fullRouteCreated:
+                  $ref: '#/components/examples/ExamplePostRouteOutFull'
+                minimalRouteCreated:
+                  $ref: '#/components/examples/ExamplePostRouteOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted route data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                routeFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestRoutesFieldMissing'
+                routeInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestRoutesInvalidFormat'
         '409':
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /routes/{routeId}:
+    parameters:
+      - name: routeId
+        in: path
+        description: Unique identifier of the route
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        examples:
+          routeId1:
+            summary: Route ID 1 (The Calm and Ebro Route)
+            value: 1
+          routeId2:
+            summary: Route ID 2 (Castellón Sea and Hermitage Walk)
+            value: 2
     get:
       summary: Get route by ID
+      description: Returns the complete details of a sound route (*Michi*), including its spots, songs, podcasts, emotion, and creator.
       tags:
         - Routes
-      parameters:
-        - name: routeId
-          in: path
-          description: Unique identifier of the route
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '200':
           description: Route retrieved successfully
@@ -1525,6 +1769,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
+              examples:
+                fullRoute:
+                  $ref: '#/components/examples/ExamplePostRouteOutFull'
+                minimalRoute:
+                  $ref: '#/components/examples/ExamplePostRouteOutMinimal'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1534,25 +1783,25 @@ paths:
 
     put:
       summary: Update an existing route
-      description: Updates the information of an existing route
+      description: |
+        Updates an existing user-created sound route (`isVerifiedTrail: false`).
+        The operation is rejected with `409 Conflict` if:
+        - The new `title` already belongs to another route.
+        - The route is an officially verified Otodama trail (`isVerifiedTrail: true`).
       tags:
         - Routes
-      parameters:
-        - name: routeId
-          in: path
-          description: Unique ID of the route to update
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       requestBody:
-        description: Update route data
+        description: Updated route data
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DtoRouteIn'
+            examples:
+              fullRoute:
+                $ref: '#/components/examples/ExamplePutRouteInFull'
+              minimalRoute:
+                $ref: '#/components/examples/ExamplePutRouteInMinimal'
       responses:
         '200':
           description: Route updated successfully
@@ -1560,29 +1809,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DtoRouteOut'
+              examples:
+                fullRouteUpdated:
+                  $ref: '#/components/examples/ExamplePutRouteOutFull'
+                minimalRouteUpdated:
+                  $ref: '#/components/examples/ExamplePutRouteOutMinimal'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Validation error in submitted route data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+              examples:
+                routeFieldMissing:
+                  $ref: '#/components/examples/ExampleBadRequestRoutesFieldMissing'
+                routeInvalidFormat:
+                  $ref: '#/components/examples/ExampleBadRequestRoutesInvalidFormat'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conflict with unique route title or verified trail protection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                duplicateRouteTitle:
+                  $ref: '#/components/examples/ExampleConflictRouteDuplicateTitle'
+                verifiedTrailImmutable:
+                  $ref: '#/components/examples/ExampleConflictRouteVerifiedUpdate'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
     delete:
       summary: Delete an existing route
-      description: Deletes a route by ID
+      description: |
+        Deletes a user-created sound route (*Michi*) by ID.
+        Deletion is rejected with `409 Conflict` if:
+        - The route is an officially verified Otodama trail (`isVerifiedTrail: true`).
+        - The route still has community Notes (*Tanzaku*) attached to it.
       tags:
         - Routes
-      parameters:
-        - name: routeId
-          in: path
-          description: Unique ID of the route to delete
-          required: true
-          schema:
-            type: integer
-            format: int64
-            example: 1
       responses:
         '204':
           description: Route deleted successfully
@@ -1591,10 +1858,107 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Route cannot be deleted because it is verified or still has attached notes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+              examples:
+                verifiedTrailProtected:
+                  $ref: '#/components/examples/ExampleConflictRouteVerifiedDelete'
+                routeHasAttachedNotes:
+                  $ref: '#/components/examples/ExampleConflictRouteHasNotes'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /users/{userId}/routes:
+    get:
+      summary: Get routes by user (optionally filtered)
+      description: |
+        Returns the sound routes (*Michi*) created by a specific user (`userId`) in **Otodama**,
+        supporting optional query filters (`isPublic`, `isVerifiedTrail`, and `emotionId`).
+
+        - **All user routes (Kakurega):** Without filters, returns both public routes and private drafts.
+        - **Filter by visibility (`?isPublic=true` / `false`):** Separates published routes from private drafts.
+        - **Filter by verification (`?isVerifiedTrail=true`):** Returns officially verified trails only.
+        - **Filter by emotion (`?emotionId=4`):** Returns routes associated with a specific emotion (*Kokoro*).
+      tags:
+        - Routes
+      parameters:
+        - name: userId
+          in: path
+          description: Identify the creator of the routes
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            user2:
+              summary: User 2 (Berto)
+              value: 2
+            user1:
+              summary: User 1 (Santiago)
+              value: 1
+        - name: isPublic
+          in: query
+          description: Filter routes by public (`true`) or private draft (`false`) visibility
+          required: false
+          schema:
+            type: boolean
+          examples:
+            publicOnly:
+              summary: Public routes only
+              value: true
+            privateOnly:
+              summary: Private draft routes only
+              value: false
+        - name: isVerifiedTrail
+          in: query
+          description: Filter routes by officially verified trail status
+          required: false
+          schema:
+            type: boolean
+          examples:
+            verifiedOnly:
+              summary: Verified trails only
+              value: true
+            communityOnly:
+              summary: Community routes only
+              value: false
+        - name: emotionId
+          in: query
+          description: Filter routes by main linked emotion ID
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          examples:
+            healingEmotion:
+              summary: Emotion 4 (Healing)
+              value: 4
+            calmEmotion:
+              summary: Emotion 1 (Calm)
+              value: 1
+      responses:
+        '200':
+          description: Routes by user retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DtoRouteOut'
+              examples:
+                allRoutesByUser:
+                  $ref: '#/components/examples/ExampleGetAllRoutesByUser'
+                verifiedRoutesByUser:
+                  $ref: '#/components/examples/ExampleGetQueryRoutesVerified'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
 # COMPONENTS
 components:
@@ -1932,6 +2296,14 @@ components:
           format: uri
           description: Photo URL of the spot (Camera / Gallery)
           example: https://cdn.otodama.com/spots/wind-lookout.png
+        radiusMeters:
+          type: integer
+          format: int32
+          minimum: 10
+          maximum: 5000
+          default: 50
+          description: Sound radius of the spot in meters (used to draw the ambient zone circle on Google Maps)
+          example: 50
         acousticQuality:
           type: [ 'number', 'null' ]
           format: float
@@ -2075,13 +2447,18 @@ components:
     #----------------------------------------------------
     DtoNoteIn:
       type: object
-      description: Note registration data (without ID, createdAt)
+      description: >
+        Note (Tanzaku) registration data (without ID, createdAt, likesCount). Each note can be
+        attached to at most one target (`spotId`, `songId`, `podcastId`, or `routeId`), optionally
+        combined with an `emotionId`.
       required:
         - title
         - message
+        - userId
       properties:
         title:
           type: string
+          minLength: 3
           maxLength: 50
           description: >
             Custom title assigned to a note by the user.
@@ -2090,49 +2467,59 @@ components:
           example: On the riverbank, I wrote to myself
         message:
           type: string
-          description: Text of the note
-          example: Hello, I sat by the riverbank and wrote, while listening to a song by Lisa and Rosalía.
+          minLength: 5
+          maxLength: 500
+          description: Text of the note (Tanzaku)
+          example: Hello, I sat by the riverbank and wrote while listening to a song by Lisa and Rosalía.
         imageUrl:
           type: [ 'string', 'null' ]
           format: uri
           maxLength: 255
           description: Optional photo URL attached from the gallery
           example: https://cdn.otodama.com/notes/riverbank.jpg
-        isAnonymous:
+        isPublic:
           type: boolean
-          description: Post with or without an alias
-          example: false
+          description: Private in Kakurega (`false`) or public on the community map (`true`)
+          example: true
+        relevanceScore:
+          type: [ 'number', 'null' ]
+          format: float
+          minimum: 0.0
+          maximum: 5.0
+          description: Relevance rating of the note (0.0 to 5.0)
+          example: 4.5
         # Relations
         userId:
-          type: [ 'integer', 'null' ]
+          type: integer
           format: int64
+          minimum: 1
           description: User to whom the note belongs
-          example: 2
-        songId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A note can refer to a song
           example: 2
         emotionId:
           type: [ 'integer', 'null' ]
           format: int64
-          description: A note can refer to an emotion
+          description: Optional emotion (*Kokoro*) associated with the note
           example: 3
         spotId:
           type: [ 'integer', 'null' ]
           format: int64
-          description: A note can refer to a spot
-          example: 4
+          description: Optional spot target (mutually exclusive with songId, podcastId, routeId)
+          example: null
+        songId:
+          type: [ 'integer', 'null' ]
+          format: int64
+          description: Optional song target (mutually exclusive with spotId, podcastId, routeId)
+          example: 2
         podcastId:
           type: [ 'integer', 'null' ]
           format: int64
-          description: A note can refer to a podcast
-          example: 4
+          description: Optional podcast target (mutually exclusive with spotId, songId, routeId)
+          example: null
         routeId:
           type: [ 'integer', 'null' ]
           format: int64
-          description: A note can refer to a route
-          example: 1
+          description: Optional route target (mutually exclusive with spotId, songId, podcastId)
+          example: null
 
     DtoNoteOut:
       allOf:
@@ -2152,31 +2539,35 @@ components:
               type: string
               format: date
               description: Date when the note was registered
-              example: '2026-04-14'
-            users:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoUserSummary'
-            songs:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSongSummary'
-            emotions:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoEmotionSummary'
-            spots:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSpotSummary'
-            podcasts:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoPodcastSummary'
-            routes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoRouteSummary'
+              example: '2026-12-05'
+            likesCount:
+              type: integer
+              format: int32
+              minimum: 0
+              description: Number of community likes received by this note
+              example: 14
+            user:
+              $ref: '#/components/schemas/DtoUserSummary'
+            emotion:
+              oneOf:
+                - $ref: '#/components/schemas/DtoEmotionSummary'
+                - type: 'null'
+            spot:
+              oneOf:
+                - $ref: '#/components/schemas/DtoSpotSummary'
+                - type: 'null'
+            song:
+              oneOf:
+                - $ref: '#/components/schemas/DtoSongSummary'
+                - type: 'null'
+            podcast:
+              oneOf:
+                - $ref: '#/components/schemas/DtoPodcastSummary'
+                - type: 'null'
+            route:
+              oneOf:
+                - $ref: '#/components/schemas/DtoRouteSummary'
+                - type: 'null'
         - $ref: '#/components/schemas/DtoNoteIn'
 
     #----------------------------------------------------
@@ -2184,13 +2575,19 @@ components:
     #----------------------------------------------------
     DtoRouteIn:
       type: object
-      description: Route registration data (without ID, createdAt)
+      description: >
+        Sound route (*Michi*) registration data (without ID, createdAt, isVerifiedTrail).
+        A route connects at least 2 distinct map spots (`spotIds`) and optionally highlights
+        songs (`songIds`), podcasts (`podcastIds`), and a main emotion (`emotionId`).
       required:
         - title
         - description
+        - userId
+        - spotIds
       properties:
         title:
           type: string
+          minLength: 3
           maxLength: 100
           description: >
             Title of the sound route.
@@ -2199,6 +2596,8 @@ components:
           example: The Calm and Ebro Route
         description:
           type: string
+          minLength: 5
+          maxLength: 1000
           description: Guide and context for the walk
           example: Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes.
         totalDistanceKm:
@@ -2210,18 +2609,13 @@ components:
         estimatedDurationMin:
           type: [ 'integer', 'null' ]
           format: int32
-          minimum: 0
+          minimum: 1
           description: Estimated walking time in minutes
           example: 55
-        isVerifiedTrail:
+        isPublic:
           type: boolean
-          default: false
-          description: Whether the route is an officially verified trail
-          example: false
-        isFavorite:
-          type: boolean
-          default: false
-          description: Quick favorite flag
+          default: true
+          description: Private draft in Kakurega (`false`) or public route on the community map (`true`)
           example: true
         bannerUrl:
           type: [ 'string', 'null' ]
@@ -2231,35 +2625,44 @@ components:
           example: https://cdn.otodama.com/routes/ebro-calma-banner.jpg
         # Relations
         userId:
-          type: [ 'integer', 'null' ]
+          type: integer
           format: int64
+          minimum: 1
           description: User who created the route
-          example: 2
-        songId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A route can include or highlight a song
           example: 2
         emotionId:
           type: [ 'integer', 'null' ]
           format: int64
-          description: A route can be associated with an emotion
-          example: 3
-        spotId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A route can pass through a spot
+          description: Main emotion (*Kokoro*) associated with the route
           example: 4
-        podcastId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A route can include a podcast
-          example: 4
-        noteId:
-          type: [ 'integer', 'null' ]
-          format: int64
-          description: A route can include a note
-          example: 2
+        spotIds:
+          type: array
+          minItems: 2
+          uniqueItems: true
+          description: Ordered list of at least 2 distinct spot IDs forming the sound trail
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+          example: [ 3, 4, 2 ]
+        songIds:
+          type: array
+          uniqueItems: true
+          description: Optional list of song IDs featured along the route
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+          example: [ 1, 4 ]
+        podcastIds:
+          type: array
+          uniqueItems: true
+          description: Optional list of podcast IDs featured along the route
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+          example: [ 1 ]
 
     DtoRouteOut:
       allOf:
@@ -2277,33 +2680,32 @@ components:
               example: ROUTE
             createdAt:
               type: string
-              format: date-time
-              description: Date and time when the route was registered
-              example: '2026-12-04T16:30:00Z'
-            users:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoUserSummary'
-            songs:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoSongSummary'
-            emotions:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoEmotionSummary'
+              format: date
+              description: Date when the route was registered
+              example: '2026-12-04'
+            isVerifiedTrail:
+              type: boolean
+              default: false
+              description: Whether this is an officially verified Otodama trail (protected against edit/delete)
+              example: false
+            user:
+              $ref: '#/components/schemas/DtoUserSummary'
+            emotion:
+              oneOf:
+                - $ref: '#/components/schemas/DtoEmotionSummary'
+                - type: 'null'
             spots:
               type: array
               items:
                 $ref: '#/components/schemas/DtoSpotSummary'
+            songs:
+              type: array
+              items:
+                $ref: '#/components/schemas/DtoSongSummary'
             podcasts:
               type: array
               items:
                 $ref: '#/components/schemas/DtoPodcastSummary'
-            notes:
-              type: array
-              items:
-                $ref: '#/components/schemas/DtoNoteSummary'
         - $ref: '#/components/schemas/DtoRouteIn'
 
     #----------------------------------------------------
@@ -2589,47 +2991,11 @@ components:
   # EXAMPLES (components/examples)
   #----------------------------------------------------
   examples:
+
+    # ====================================================
     # USERS
-    # --- POST /users RequestBody (IDA - DtoUserIn: email, password, userName, avatarUrl) ---
-    ExamplePostUserInFull:
-      summary: Full user registration (all fields)
-      value:
-        email: "santiago@otodama.com"
-        password: "Otodama1234"
-        userName: "Santiago"
-        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
-
-    ExamplePostUserInMinimal:
-      summary: Minimal user registration (required fields only)
-      value:
-        email: "berto@otodama.com"
-        password: "Otodama1234"
-        userName: "Berto"
-
-    # --- POST /users (VUELTA Ok 201- DtoUserOut: id, email, role, isActive, createdAt, userName, avatarUrl) ---
-    ExamplePostUserOutFull:
-      summary: Created user with all fields
-      value:
-        id: 1
-        email: "santiago@otodama.com"
-        role: "USER_ROLE"
-        isActive: true
-        createdAt: "2026-12-06"
-        userName: "Santiago"
-        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
-
-    ExamplePostUserOutMinimal:
-      summary: Created user with required fields only
-      value:
-        id: 2
-        email: "berto@otodama.com"
-        role: "USER_ROLE"
-        isActive: true
-        createdAt: "2026-12-06"
-        userName: "Berto"
-        avatarUrl: null
-
-    # --- GET /users (OUT all users - DtoUserOut) ---
+    # ====================================================
+    # --- GET /users (Response 200 OK - DtoUserOut) ---
     ExampleGetUsersOut:
       summary: List with multiple users
       description: Standard response when registered users exist.
@@ -2661,7 +3027,7 @@ components:
       description: Response when there are no users in the system.
       value: [ ]
 
-    # --- GET /users/{userId} (DtoUserOut) ---
+    # --- GET /users/{userId} (Response 200 OK - DtoUserOut) ---
     ExampleGetUserWithAvatar:
       summary: Return user with id 1 (all fields)
       description: Response when the user has all fields populated.
@@ -2685,7 +3051,45 @@ components:
         userName: "Berto"
         avatarUrl: null
 
-    # --- PUT /users/{userId} RequestBody (IDA - DtoUserIn: email, password, userName, avatarUrl) ---
+    # --- POST /users (RequestBody - DtoUserIn & Response 201 Created - DtoUserOut) ---
+    ExamplePostUserInFull:
+      summary: Full user registration (all fields)
+      value:
+        email: "santiago@otodama.com"
+        password: "Otodama1234"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+
+    ExamplePostUserInMinimal:
+      summary: Minimal user registration (required fields only)
+      value:
+        email: "berto@otodama.com"
+        password: "Otodama1234"
+        userName: "Berto"
+
+    ExamplePostUserOutFull:
+      summary: Created user with all fields
+      value:
+        id: 1
+        email: "santiago@otodama.com"
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+        userName: "Santiago"
+        avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+
+    ExamplePostUserOutMinimal:
+      summary: Created user with required fields only
+      value:
+        id: 2
+        email: "berto@otodama.com"
+        role: "USER_ROLE"
+        isActive: true
+        createdAt: "2026-12-06"
+        userName: "Berto"
+        avatarUrl: null
+
+    # --- PUT /users/{userId} (RequestBody - DtoUserIn & Response 200 OK - DtoUserOut) ---
     ExamplePutUserInFull:
       summary: Update userName and avatar
       description: Updates both the username and the profile picture URL of an existing user.
@@ -2704,7 +3108,6 @@ components:
         userName: "Berto"
         avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
 
-    # --- PUT /users/{userId} (VUELTA - DtoUserOut) ---
     ExamplePutUserOutFull:
       summary: Update userName and avatar
       description: Updates both the username and the profile picture URL of an existing user.
@@ -2729,17 +3132,7 @@ components:
         userName: "Berto"
         avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
 
-    # --- DELETE /users/{userId} ---
-    ExampleDeleteActiveUser:
-      summary: Delete standard user
-      description: Deletes an existing user account by its ID.
-      value: 1
-    ExampleDeleteSecondUser:
-      summary: Delete another user
-      description: Deletes a second existing user record.
-      value: 2
-
-    # 400 Bad request (Validation Error) - Users
+    # --- 400 Bad Request (Validation Error) - Users ---
     ExampleBadRequestUsersFieldMissing:
       summary: Mandatory fields are missing
       description: Occurs when the client omits properties marked as required in the DTO.
@@ -2761,8 +3154,11 @@ components:
           - "Field 'password' must be at least 8 characters long"
           - "Field 'avatarUrl' must be a valid URI"
 
+
+    # ====================================================
     # EMOTIONS
-    # --- GET /emotions (DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    # ====================================================
+    # --- GET /emotions (Response 200 OK - DtoEmotionOut) ---
     ExampleGetEmotionsBySystem:
       summary: System default emotions only
       description: |
@@ -2902,7 +3298,7 @@ components:
         Response when filtering with `isSystem=false` for a user (`userId`) who has not created any custom emotions yet, or when no emotions match the query filters.
       value: [ ]
 
-    # --- GET /emotions/{emotionId} (Response 200 OK - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    # --- GET /emotions/{emotionId} (Response 200 OK - DtoEmotionOut) ---
     ExampleGetEmotionByIdSystem:
       summary: Official system emotion by ID (Healing)
       description: |
@@ -2937,7 +3333,7 @@ components:
         isPositive: true
         userId: 2
 
-    # --- POST /emotions (RequestBody - DtoEmotionIn: name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    # --- POST /emotions (RequestBody - DtoEmotionIn & Response 201 Created - DtoEmotionOut) ---
     ExamplePostEmotionInFull:
       summary: Create custom emotion with all fields
       description: |
@@ -2962,7 +3358,6 @@ components:
         energyLevel: 3
         isPositive: true
 
-    # --- POST /emotions (Response 201 Created - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
     ExamplePostEmotionOutFull:
       summary: Created emotion with all fields
       description: |
@@ -2997,7 +3392,7 @@ components:
         isPositive: true
         userId: 3
 
-    # --- PUT /emotions/{emotionId} (RequestBody - DtoEmotionIn: name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
+    # --- PUT /emotions/{emotionId} (RequestBody - DtoEmotionIn & Response 200 OK - DtoEmotionOut) ---
     ExamplePutEmotionInFull:
       summary: Update custom emotion with all fields
       description: |
@@ -3022,7 +3417,6 @@ components:
         energyLevel: 4
         isPositive: true
 
-    # --- PUT /emotions/{emotionId} (Response 200 OK - DtoEmotionOut: id, contentType, isSystem, createdAt, name, hexColor, iconUrl, description, energyLevel, isPositive, userId) ---
     ExamplePutEmotionOutFull:
       summary: Updated emotion with all fields
       description: |
@@ -3057,7 +3451,7 @@ components:
         isPositive: true
         userId: 3
 
-    # --- 400 Bad request (Validation Error) - Emotions ---
+    # --- 400 Bad Request (Validation Error) - Emotions ---
     ExampleBadRequestEmotionsFieldMissing:
       summary: Mandatory fields are missing
       description: Occurs when the client omits properties marked as required in the DTO.
@@ -3121,8 +3515,11 @@ components:
         errors:
           emotionId: "Cannot delete emotion with ID 7 because it is currently referenced by existing songs, spots, or routes"
 
+
+    # ====================================================
     # SONGS
-    # --- GET /songs (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    # ====================================================
+    # --- GET /songs (Response 200 OK - DtoSongOut) ---
     ExampleGetAllSongs:
       summary: All public community songs
       description: |
@@ -3283,251 +3680,7 @@ components:
         Returns an empty list when no public songs (`isPublic: true`) have been published in Otodama yet.
       value: []
 
-    # --- POST /songs (Request Body - DtoSongIn)
-    ExamplePostSongInFull:
-      summary: Create a new song
-      description: |
-        Create a new song which all fields
-      value:
-        title: "Fan de ti"
-        artistName: "Sidecars"
-        personalizedName: "Walk along the Ebro"
-        albumTitle: "Cremalleras"
-        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
-        externalUrl: "https://www.deezer.com/track/13489021"
-        durationSeconds: 232
-        reputationRating: 4.8
-        isPublic: true
-        releaseDate: "2010-08-24"
-        userId: 2
-        emotionId: 4
-        spotId: 3
-
-    ExamplePostSongInMinimal:
-      summary: Create a new song
-      description: |
-         Create a new song and minimal fields
-      value:
-        title: "River Flows in You"
-        artistName: "Yiruma"
-        personalizedName: null
-        albumTitle: "First Love"
-        coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
-        externalUrl: "https://www.deezer.com/track/62910432"
-        durationSeconds: 188
-        reputationRating: 4.9
-        isPublic: true
-        releaseDate: "2001-12-01"
-        userId: 3
-        emotionId: null
-        spotId: null
-
-    # --- POST /songs (Response 201 Created - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
-    ExamplePostSongOutFull:
-      summary: Created song with all fields
-      description: |
-        201 Created response returning the persisted song with all fields, emotion, and map spot populated.
-      value:
-        id: 1
-        contentType: "SONG"
-        createdAt: "2026-12-03"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        emotion:
-          id: 4
-          name: "Healing"
-          hexColor: "#7BC47F"
-        spots:
-          - id: 3
-            name: "Stone Bridge"
-            city: "Zaragoza"
-        title: "Fan de ti"
-        artistName: "Sidecars"
-        personalizedName: "Walk along the Ebro"
-        albumTitle: "Cremalleras"
-        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
-        externalUrl: "https://www.deezer.com/track/13489021"
-        durationSeconds: 232
-        reputationRating: 4.8
-        isPublic: true
-        releaseDate: "2010-08-24"
-        userId: 2
-        emotionId: 4
-        spotId: 3
-
-    ExamplePostSongOutMinimal:
-      summary: Created song with minimal fields
-      description: |
-        201 Created response returning the persisted song when optional customization, emotion, and spot relations were omitted (`null` / `[]`).
-      value:
-        id: 6
-        contentType: "SONG"
-        createdAt: "2026-12-07"
-        user:
-          id: 3
-          userName: "Hana"
-          avatarUrl: null
-        emotion: null
-        spots: []
-        title: "River Flows in You"
-        artistName: "Yiruma"
-        personalizedName: null
-        albumTitle: "First Love"
-        coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
-        externalUrl: "https://www.deezer.com/track/62910432"
-        durationSeconds: 188
-        reputationRating: 4.9
-        isPublic: true
-        releaseDate: "2001-12-01"
-        userId: 3
-        emotionId: null
-        spotId: null
-
-    # --- POST /songs (Response 400 Bad Request - Validation Error) ---
-    ExampleBadRequestSongsFieldMissing:
-      summary: Mandatory song fields are missing
-      description: |
-        Occurs when the client omits required properties defined in `DtoSongIn` (`title`, `artistName`, or `userId`).
-      value:
-        errorCode: 400
-        errorMessage: "Validation Error"
-        errors:
-          title: "Field 'title' is required"
-          artistName: "Field 'artistName' is required"
-          userId: "Field 'userId' is required"
-
-    ExampleBadRequestSongsInvalidFormat:
-      summary: Invalid song formats or value ranges
-      description: |
-        Occurs when song fields fail format, URI, or range constraints defined in `DtoSongIn`.
-      value:
-        errorCode: 400
-        errorMessage: "Validation failed"
-        errors:
-          coverUrl: "Field 'coverUrl' must be a valid URI"
-          externalUrl: "Field 'externalUrl' must be a valid URI"
-          durationSeconds: "Field 'durationSeconds' must be greater than or equal to 0"
-          reputationRating: "Field 'reputationRating' must be between 1.0 and 5.0"
-
-    # --- PUT /songs/{songId} (RequestBody - DtoSongIn: title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
-    ExamplePutSongInFull:
-      summary: Update song custom name, emotion, and rating
-      description: |
-        Request body updating `personalizedName`, `emotionId` (changed to ID 1 Calm), and `reputationRating` on song ID 1 while keeping the same owner (`userId: 2`).
-      value:
-        title: "Fan de ti"
-        artistName: "Sidecars"
-        personalizedName: "Golden hour along the Ebro"
-        albumTitle: "Cremalleras"
-        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
-        externalUrl: "https://www.deezer.com/track/13489021"
-        durationSeconds: 232
-        reputationRating: 4.9
-        isPublic: true
-        releaseDate: "2010-08-24"
-        userId: 2
-        emotionId: 1
-        spotId: 3
-
-    ExamplePutSongInMinimal:
-      summary: Publish private Kakurega song to a map spot
-      description: |
-        Request body switching song ID 3 from private (`isPublic: false`) to public (`isPublic: true`) and anchoring it to spot ID 4 (`Wind Lookout`) while keeping `personalizedName` as `null`.
-      value:
-        title: "Amasijo de huesos"
-        artistName: "Sidecars"
-        personalizedName: null
-        albumTitle: "Cuestión de gravedad"
-        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
-        externalUrl: "https://www.deezer.com/track/41298055"
-        durationSeconds: 254
-        reputationRating: 4.6
-        isPublic: true
-        releaseDate: "2017-10-13"
-        userId: 2
-        emotionId: 9
-        spotId: 4
-
-    # --- PUT /songs/{songId} (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
-    ExamplePutSongOutFull:
-      summary: Updated song with new custom name and emotion
-      description: |
-        200 OK response returning song ID 1 after updating its custom name, rating, and linked emotion (`Calm`, `#6FA8DC`).
-      value:
-        id: 1
-        contentType: "SONG"
-        createdAt: "2026-12-03"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        emotion:
-          id: 1
-          name: "Calm"
-          hexColor: "#6FA8DC"
-        spots:
-          - id: 3
-            name: "Stone Bridge"
-            city: "Zaragoza"
-        title: "Fan de ti"
-        artistName: "Sidecars"
-        personalizedName: "Golden hour along the Ebro"
-        albumTitle: "Cremalleras"
-        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
-        externalUrl: "https://www.deezer.com/track/13489021"
-        durationSeconds: 232
-        reputationRating: 4.9
-        isPublic: true
-        releaseDate: "2010-08-24"
-        userId: 2
-        emotionId: 1
-        spotId: 3
-
-    ExamplePutSongOutMinimal:
-      summary: Updated song now public on the map
-      description: |
-        200 OK response returning song ID 3 after publishing it (`isPublic: true`) and anchoring it to `Wind Lookout`.
-      value:
-        id: 3
-        contentType: "SONG"
-        createdAt: "2026-12-05"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        emotion:
-          id: 9
-          name: "Comfort"
-          hexColor: "#C8A97E"
-        spots:
-          - id: 4
-            name: "Wind Lookout"
-            city: "Zaragoza"
-        title: "Amasijo de huesos"
-        artistName: "Sidecars"
-        personalizedName: null
-        albumTitle: "Cuestión de gravedad"
-        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
-        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
-        externalUrl: "https://www.deezer.com/track/41298055"
-        durationSeconds: 254
-        reputationRating: 4.6
-        isPublic: true
-        releaseDate: "2017-10-13"
-        userId: 2
-        emotionId: 9
-        spotId: 4
-
-    # --- GET /Ssongs/{songId} (Response 200 0k - DtoSongOut)
+    # --- GET /songs/{songId} (Response 200 OK - DtoSongOut) ---
     ExampleGetSongWithSpot:
       summary: get song with spot
       description: |
@@ -3595,48 +3748,7 @@ components:
         emotionId: 9
         spotId: 4
 
-    # --- 409 Conflict - Songs (PUT & DELETE) ---
-    ExampleConflictSongOwnerChange:
-      summary: Song owner cannot be reassigned
-      description: |
-        Occurs when attempting to change `userId` on an existing song (e.g., trying to transfer song ID 1 from user 2 to another user).
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          userId: "Song ownership cannot be transferred to a different user"
-
-    ExampleConflictSongPrivateInRoute:
-      summary: Song in active Sound Route cannot be made private
-      description: |
-        Occurs when attempting to set `isPublic: false` on a song that is currently featured as a stop in an active public Sound Route (`Route`).
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          isPublic: "Cannot set song ID 1 to private while it is part of an active public Sound Route"
-
-    ExampleConflictSongInRoute:
-      summary: Song is part of an active Sound Route
-      description: |
-        Occurs when attempting to delete a song (e.g., ID 1 Fan de ti) that is currently linked to one or more Sound Routes (`Route`).
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          songId: "Cannot delete song with ID 1 because it is currently referenced by an active Sound Route"
-
-    ExampleConflictSongHasNotes:
-      summary: Song still has attached Notes (Tanzaku)
-      description: |
-        Occurs when attempting to delete a song (e.g., ID 2 New Woman) while community Notes (*Tanzaku*) still reference it (`note.songId`).
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          songId: "Cannot delete song with ID 2 because it still has attached community notes"
-
-    # --- GET /users/{userId}/songs (Response 200 OK - DtoSongOut: id, contentType, createdAt, user, emotion, spots, title, artistName, personalizedName, albumTitle, coverUrl, previewUrl, externalUrl, durationSeconds, reputationRating, isPublic, releaseDate, userId, emotionId, spotId) ---
+    # --- GET /users/{userId}/songs (Response 200 OK - DtoSongOut) ---
     ExampleGetAllSongsByUser:
       summary: All songs saved by user 2
       description: |
@@ -3758,7 +3870,7 @@ components:
           userId: 2
           emotionId: 4
           spotId: 4
-    # --- GET /users/{userId} QUERY
+
     ExampleGetQuerySongsEmotion:
       summary: Songs of user 2 filtered by emotion 4 (Healing)
       description: |
@@ -3823,8 +3935,294 @@ components:
           emotionId: 4
           spotId: 4
 
+    # --- POST /songs (RequestBody - DtoSongIn & Response 201 Created - DtoSongOut) ---
+    ExamplePostSongInFull:
+      summary: Create a new song
+      description: |
+        Create a new song which all fields
+      value:
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Walk along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.8
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 4
+        spotId: 3
+
+    ExamplePostSongInMinimal:
+      summary: Create a new song
+      description: |
+         Create a new song and minimal fields
+      value:
+        title: "River Flows in You"
+        artistName: "Yiruma"
+        personalizedName: null
+        albumTitle: "First Love"
+        coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
+        externalUrl: "https://www.deezer.com/track/62910432"
+        durationSeconds: 188
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2001-12-01"
+        userId: 3
+        emotionId: null
+        spotId: null
+
+    ExamplePostSongOutFull:
+      summary: Created song with all fields
+      description: |
+        201 Created response returning the persisted song with all fields, emotion, and map spot populated.
+      value:
+        id: 1
+        contentType: "SONG"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spots:
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Walk along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.8
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 4
+        spotId: 3
+
+    ExamplePostSongOutMinimal:
+      summary: Created song with minimal fields
+      description: |
+        201 Created response returning the persisted song when optional customization, emotion, and spot relations were omitted (`null` / `[]`).
+      value:
+        id: 6
+        contentType: "SONG"
+        createdAt: "2026-12-07"
+        user:
+          id: 3
+          userName: "Hana"
+          avatarUrl: null
+        emotion: null
+        spots: []
+        title: "River Flows in You"
+        artistName: "Yiruma"
+        personalizedName: null
+        albumTitle: "First Love"
+        coverUrl: "https://cdn.otodama.com/covers/first-love.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/river-flows-in-you.mp3"
+        externalUrl: "https://www.deezer.com/track/62910432"
+        durationSeconds: 188
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2001-12-01"
+        userId: 3
+        emotionId: null
+        spotId: null
+
+    # --- PUT /songs/{songId} (RequestBody - DtoSongIn & Response 200 OK - DtoSongOut) ---
+    ExamplePutSongInFull:
+      summary: Update song custom name, emotion, and rating
+      description: |
+        Request body updating `personalizedName`, `emotionId` (changed to ID 1 Calm), and `reputationRating` on song ID 1 while keeping the same owner (`userId: 2`).
+      value:
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Golden hour along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 1
+        spotId: 3
+
+    ExamplePutSongInMinimal:
+      summary: Publish private Kakurega song to a map spot
+      description: |
+        Request body switching song ID 3 from private (`isPublic: false`) to public (`isPublic: true`) and anchoring it to spot ID 4 (`Wind Lookout`) while keeping `personalizedName` as `null`.
+      value:
+        title: "Amasijo de huesos"
+        artistName: "Sidecars"
+        personalizedName: null
+        albumTitle: "Cuestión de gravedad"
+        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
+        externalUrl: "https://www.deezer.com/track/41298055"
+        durationSeconds: 254
+        reputationRating: 4.6
+        isPublic: true
+        releaseDate: "2017-10-13"
+        userId: 2
+        emotionId: 9
+        spotId: 4
+
+    ExamplePutSongOutFull:
+      summary: Updated song with new custom name and emotion
+      description: |
+        200 OK response returning song ID 1 after updating its custom name, rating, and linked emotion (`Calm`, `#6FA8DC`).
+      value:
+        id: 1
+        contentType: "SONG"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 1
+          name: "Calm"
+          hexColor: "#6FA8DC"
+        spots:
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        title: "Fan de ti"
+        artistName: "Sidecars"
+        personalizedName: "Golden hour along the Ebro"
+        albumTitle: "Cremalleras"
+        coverUrl: "https://cdn.otodama.com/covers/cremalleras.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3"
+        externalUrl: "https://www.deezer.com/track/13489021"
+        durationSeconds: 232
+        reputationRating: 4.9
+        isPublic: true
+        releaseDate: "2010-08-24"
+        userId: 2
+        emotionId: 1
+        spotId: 3
+
+    ExamplePutSongOutMinimal:
+      summary: Updated song now public on the map
+      description: |
+        200 OK response returning song ID 3 after publishing it (`isPublic: true`) and anchoring it to `Wind Lookout`.
+      value:
+        id: 3
+        contentType: "SONG"
+        createdAt: "2026-12-05"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 9
+          name: "Comfort"
+          hexColor: "#C8A97E"
+        spots:
+          - id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+        title: "Amasijo de huesos"
+        artistName: "Sidecars"
+        personalizedName: null
+        albumTitle: "Cuestión de gravedad"
+        coverUrl: "https://cdn.otodama.com/covers/cuestion-de-gravedad.jpg"
+        previewUrl: "https://cdns-preview-d.dzcdn.net/stream/amasijo-de-huesos.mp3"
+        externalUrl: "https://www.deezer.com/track/41298055"
+        durationSeconds: 254
+        reputationRating: 4.6
+        isPublic: true
+        releaseDate: "2017-10-13"
+        userId: 2
+        emotionId: 9
+        spotId: 4
+
+    # --- 400 Bad Request (Validation Error) - Songs ---
+    ExampleBadRequestSongsFieldMissing:
+      summary: Mandatory song fields are missing
+      description: |
+        Occurs when the client omits required properties defined in `DtoSongIn` (`title`, `artistName`, or `userId`).
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          title: "Field 'title' is required"
+          artistName: "Field 'artistName' is required"
+          userId: "Field 'userId' is required"
+
+    ExampleBadRequestSongsInvalidFormat:
+      summary: Invalid song formats or value ranges
+      description: |
+        Occurs when song fields fail format, URI, or range constraints defined in `DtoSongIn`.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          coverUrl: "Field 'coverUrl' must be a valid URI"
+          externalUrl: "Field 'externalUrl' must be a valid URI"
+          durationSeconds: "Field 'durationSeconds' must be greater than or equal to 0"
+          reputationRating: "Field 'reputationRating' must be between 1.0 and 5.0"
+
+    # --- 409 Conflict - Songs (PUT & DELETE) ---
+    ExampleConflictSongDuplicateInSpot:
+      summary: Song already anchored to this spot by the user
+      description: |
+        Occurs when attempting to anchor the same song (`title` + `artistName`, e.g., Fan de ti by Sidecars) a second time to the same `spotId` for the same user.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          spotId: "You already have 'Fan de ti' by Sidecars anchored to spot ID 3"
+
+    ExampleConflictSongPrivateInRoute:
+      summary: Song in active Sound Route cannot be made private
+      description: |
+        Occurs when attempting to set `isPublic: false` on a song that is currently featured as a stop in an active public Sound Route (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isPublic: "Cannot set song ID 1 to private while it is part of an active public Sound Route"
+
+    ExampleConflictSongInRoute:
+      summary: Song is part of an active Sound Route
+      description: |
+        Occurs when attempting to delete a song (e.g., ID 1 Fan de ti) that is currently linked to one or more Sound Routes (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          songId: "Cannot delete song with ID 1 because it is currently referenced by an active Sound Route"
+
+    ExampleConflictSongHasNotes:
+      summary: Song still has attached Notes (Tanzaku)
+      description: |
+        Occurs when attempting to delete a song (e.g., ID 2 New Woman) while community Notes (*Tanzaku*) still reference it (`note.songId`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          songId: "Cannot delete song with ID 2 because it still has attached community notes"
+
+
+    # ====================================================
     # SPOTS
-    # --- GET /spots (Response 200 OK - DtoSpotOut: id, contentType, createdAt, user, name, city, latitude, longitude, imageUrl, acousticQuality, isIndoor, userId) ---
+    # ====================================================
+    # --- GET /spots (Response 200 OK - DtoSpotOut) ---
     ExampleGetAllSpots:
       summary: All community spots across different cities
       description: |
@@ -3842,6 +4240,7 @@ components:
           latitude: 41.66963
           longitude: -0.90967
           imageUrl: "https://cdn.otodama.com/spots/water-park.jpg"
+          radiusMeters: 50
           acousticQuality: 4.9
           isIndoor: false
           userId: 3
@@ -3857,6 +4256,7 @@ components:
           latitude: 41.65629
           longitude: -0.87854
           imageUrl: "https://cdn.otodama.com/spots/el-pilar-square.jpg"
+          radiusMeters: 50
           acousticQuality: 4.3
           isIndoor: false
           userId: 1
@@ -3872,6 +4272,7 @@ components:
           latitude: 41.65847
           longitude: -0.87564
           imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
+          radiusMeters: 50
           acousticQuality: 4.5
           isIndoor: false
           userId: 2
@@ -3887,6 +4288,7 @@ components:
           latitude: 39.95651
           longitude: -0.10796
           imageUrl: "https://cdn.otodama.com/spots/ermita-vilareal.jpg"
+          radiusMeters: 50
           acousticQuality: 4.8
           isIndoor: true
           userId: 2
@@ -3902,6 +4304,7 @@ components:
           latitude: 40.42402
           longitude: -3.71777
           imageUrl: "https://cdn.otodama.com/spots/templo-de-debod.jpg"
+          radiusMeters: 50
           acousticQuality: 4.6
           isIndoor: false
           userId: 1
@@ -3917,6 +4320,7 @@ components:
           latitude: 35.02689
           longitude: 135.79557
           imageUrl: "https://cdn.otodama.com/spots/philosophers-path.jpg"
+          radiusMeters: 50
           acousticQuality: 5.0
           isIndoor: false
           userId: 3
@@ -3932,6 +4336,7 @@ components:
           latitude: 41.41934
           longitude: 2.16176
           imageUrl: null
+          radiusMeters: 50
           acousticQuality: 4.7
           isIndoor: false
           userId: 4
@@ -3941,32 +4346,188 @@ components:
       description: |
         Returns an empty list
       value: [ ]
-    # --- POST/ spots (RequestBody - DtoPostIn: name, city, latitude,longitude...)
+
+    # --- GET /users/{userId}/spots (Response 200 OK - DtoSpotOut) ---
+    ExampleGetAllSpotsByUser:
+      summary: All spots saved by user 2
+      description: |
+        Returns all spots created by user `2` (`Berto`) across different cities (`Zaragoza` and `Castellón`) with real WGS84 coordinates compatible with the Google Maps SDK (`LatLng`).
+      value:
+        - id: 3
+          contentType: "SPOT"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Stone Bridge"
+          city: "Zaragoza"
+          latitude: 41.65847
+          longitude: -0.87564
+          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
+          radiusMeters: 50
+          acousticQuality: 4.5
+          isIndoor: false
+          userId: 2
+        - id: 4
+          contentType: "SPOT"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Wind Lookout"
+          city: "Zaragoza"
+          latitude: 41.65606
+          longitude: -0.87734
+          imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+          radiusMeters: 50
+          acousticQuality: 5.0
+          isIndoor: false
+          userId: 2
+        - id: 5
+          contentType: "SPOT"
+          createdAt: "2026-12-05"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Ermita de Vila-real"
+          city: "Castellón"
+          latitude: 39.95651
+          longitude: -0.10796
+          imageUrl: "https://cdn.otodama.com/spots/ermita-vilareal.jpg"
+          radiusMeters: 50
+          acousticQuality: 4.8
+          isIndoor: true
+          userId: 2
+        - id: 6
+          contentType: "SPOT"
+          createdAt: "2026-12-06"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Banquito de Alcossebre"
+          city: "Castellón"
+          latitude: 40.24492
+          longitude: 0.27824
+          imageUrl: null
+          radiusMeters: 50
+          acousticQuality: 4.7
+          isIndoor: false
+          userId: 2
+
+    ExampleGetSpotsCityByUser:
+      summary: Spots of user 2 filtered by city (Zaragoza)
+      description: |
+        Response when filtering with `GET /users/2/spots?city=Zaragoza`. Returns only the user's spots located in Zaragoza with real Google Maps WGS84 coordinates.
+      value:
+        - id: 3
+          contentType: "SPOT"
+          createdAt: "2026-12-03"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Stone Bridge"
+          city: "Zaragoza"
+          latitude: 41.65847
+          longitude: -0.87564
+          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
+          radiusMeters: 50
+          acousticQuality: 4.5
+          isIndoor: false
+          userId: 2
+        - id: 4
+          contentType: "SPOT"
+          createdAt: "2026-12-04"
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          name: "Wind Lookout"
+          city: "Zaragoza"
+          latitude: 41.65606
+          longitude: -0.87734
+          imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+          radiusMeters: 50
+          acousticQuality: 5.0
+          isIndoor: false
+          userId: 2
+
+    # --- POST & PUT /spots (RequestBody - DtoSpotIn & Responses - DtoSpotOut) ---
     ExampleSpotAllFields:
-     summary: Create our Update Spot full fields
-     description: Request body with all required and optional fields.
-     value:
-      name: Wind Lookout
-      city: Zaragoza
-      latitude: 41.65606
-      longitude: -0.87734
-      imageUrl: https://cdn.otodama.com/spots/wind-lookouut.png
-      acousticQuality: 5
-      isIndoor: true
+      summary: Create or update spot with all fields
+      description: Request body with all required and optional fields.
+      value:
+        name: "Wind Lookout"
+        city: "Zaragoza"
+        latitude: 41.65606
+        longitude: -0.87734
+        imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+        radiusMeters: 50
+        acousticQuality: 5.0
+        isIndoor: true
+        userId: 2
 
     ExamplePostSpotMinimalFields:
-      summary: Create a new Spot with minimal fields
-      description: Request body with minimal fields
+      summary: Create or update spot with minimal fields
+      description: Request body with minimal fields.
       value:
-         name: "Stone Bridge"
-         city: "Zaragoza"
-         latitude: 41.65847
-         longitude: -0.87564
-         imageUrl: null
-         acousticQuality: null
-         isIndoor: false
+        name: "Stone Bridge"
+        city: "Zaragoza"
+        latitude: 41.65847
+        longitude: -0.87564
+        imageUrl: null
+        radiusMeters: 50
+        acousticQuality: null
+        isIndoor: false
+        userId: 2
 
-    # --- 400 Bad request (Validation Error) - Spot ---
+    ExampleOutPostFullSpot:
+      summary: Response 201 Created Spot
+      description: Response 201 created spot full fields.
+      value:
+        id: 4
+        contentType: "SPOT"
+        createdAt: "2026-12-04"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        name: "Wind Lookout"
+        city: "Zaragoza"
+        latitude: 41.65606
+        longitude: -0.87734
+        imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
+        radiusMeters: 50
+        acousticQuality: 5.0
+        isIndoor: false
+        userId: 2
+
+    ExampleOutPostSpot:
+      summary: response 201 created spot
+      description: response 201 created spot minimal fields
+      value:
+        id: 3
+        contentType: "SPOT"
+        createdAt: "2026-12-03"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        name: "Stone Bridge"
+        city: "Zaragoza"
+        latitude: 41.65847
+        longitude: -0.87564
+        imageUrl: null
+        radiusMeters: 50
+        acousticQuality: null
+        isIndoor: false
+        userId: 2
+
+    # --- 400 Bad Request (Validation Error) - Spots ---
     ExampleBadRequestSpotFieldMissing:
       summary: Mandatory fields are missing
       description: Occurs when the client omits properties marked as required in the DTO.
@@ -3992,152 +4553,7 @@ components:
           - "Field 'iconUrl' must be a valid URI"
           - "field 'acousticQuality is type float and greater than zero"
 
-    # ---POST/ spots (Response 201 Created - DtoSpotOut: id, user, createdAt...)
-    ExampleOutPostFullSpot:
-      summary: Response 201 Created Spot
-      description: Response 201 created spot full fields.
-      value:
-        id: 4
-        contentType: "SPOT"
-        createdAt: "2026-12-04"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        name: "Wind Lookout"
-        city: "Zaragoza"
-        latitude: 41.65606
-        longitude: -0.87734
-        imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
-        acousticQuality: 5.0
-        isIndoor: false
-        userId: 2
-
-    ExampleOutPostSpot:
-      summary: response 201 created spot
-      description: response 201 created spot minimal fields
-      value:
-        id: 3
-        contentType: "SPOT"
-        createdAt: "2026-12-03"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        name: "Stone Bridge"
-        city: "Zaragoza"
-        latitude: 41.65847
-        longitude: -0.87564
-        imageUrl: null
-        acousticQuality: null
-        isIndoor: false
-        userId: 2
-
-    # --- GET /users/{userId}/spots (Response 200 OK - DtoSpotOut: id, contentType, createdAt, user, name, city, latitude, longitude, imageUrl, acousticQuality, isIndoor, userId) ---
-    ExampleGetAllSpotsByUser:
-      summary: All spots saved by user 2
-      description: |
-        Returns all spots created by user `2` (`Berto`) across different cities (`Zaragoza` and `Castellón`) with real WGS84 coordinates compatible with the Google Maps SDK (`LatLng`).
-      value:
-        - id: 3
-          contentType: "SPOT"
-          createdAt: "2026-12-03"
-          user:
-            id: 2
-            userName: "Berto"
-            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-          name: "Stone Bridge"
-          city: "Zaragoza"
-          latitude: 41.65847
-          longitude: -0.87564
-          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
-          acousticQuality: 4.5
-          isIndoor: false
-          userId: 2
-        - id: 4
-          contentType: "SPOT"
-          createdAt: "2026-12-04"
-          user:
-            id: 2
-            userName: "Berto"
-            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-          name: "Wind Lookout"
-          city: "Zaragoza"
-          latitude: 41.65606
-          longitude: -0.87734
-          imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
-          acousticQuality: 5.0
-          isIndoor: false
-          userId: 2
-        - id: 5
-          contentType: "SPOT"
-          createdAt: "2026-12-05"
-          user:
-            id: 2
-            userName: "Berto"
-            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-          name: "Ermita de Vila-real"
-          city: "Castellón"
-          latitude: 39.95651
-          longitude: -0.10796
-          imageUrl: "https://cdn.otodama.com/spots/ermita-vilareal.jpg"
-          acousticQuality: 4.8
-          isIndoor: true
-          userId: 2
-        - id: 6
-          contentType: "SPOT"
-          createdAt: "2026-12-06"
-          user:
-            id: 2
-            userName: "Berto"
-            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-          name: "Banquito de Alcossebre"
-          city: "Castellón"
-          latitude: 40.24492
-          longitude: 0.27824
-          imageUrl: null
-          acousticQuality: 4.7
-          isIndoor: false
-          userId: 2
-
-    # --- GET /users/{userId}/spots?city=Zaragoza (Response 200 OK - DtoSpotOut) ---
-    ExampleGetSpotsCityByUser:
-      summary: Spots of user 2 filtered by city (Zaragoza)
-      description: |
-        Response when filtering with `GET /users/2/spots?city=Zaragoza`. Returns only the user's spots located in Zaragoza with real Google Maps WGS84 coordinates.
-      value:
-        - id: 3
-          contentType: "SPOT"
-          createdAt: "2026-12-03"
-          user:
-            id: 2
-            userName: "Berto"
-            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-          name: "Stone Bridge"
-          city: "Zaragoza"
-          latitude: 41.65847
-          longitude: -0.87564
-          imageUrl: "https://cdn.otodama.com/spots/stone-bridge.jpg"
-          acousticQuality: 4.5
-          isIndoor: false
-          userId: 2
-        - id: 4
-          contentType: "SPOT"
-          createdAt: "2026-12-04"
-          user:
-            id: 2
-            userName: "Berto"
-            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-          name: "Wind Lookout"
-          city: "Zaragoza"
-          latitude: 41.65606
-          longitude: -0.87734
-          imageUrl: "https://cdn.otodama.com/spots/wind-lookout.png"
-          acousticQuality: 5.0
-          isIndoor: false
-          userId: 2
-
-    # --- 409 Conflict - Spot ( PUT & DELETE) ---
+    # --- 409 Conflict - Spots (PUT & DELETE) ---
     ExampleConflictSpotDuplicateName:
       summary: Spot name already exists
       description: |
@@ -4157,7 +4573,7 @@ components:
         errorMessage: "Conflict"
         errors:
           coordinates: "Another spot already exists at coordinates (41.65629, -0.87854)"
-    # Delete
+
     ExampleConflictSpotInRoute:
       summary: Spot belongs to an active Sound Route
       description: |
@@ -4179,8 +4595,11 @@ components:
         errors:
           spotId: "Cannot delete spot with ID 4 because it still has associated songs, podcasts, or notes"
 
-    # PODCATS
-    # --- GET /podcats (Response 200 OK - DtoPodcatOut: id, contentType, createdAt, user ...)
+
+    # ====================================================
+    # PODCASTS
+    # ====================================================
+    # --- GET /podcasts (Response 200 OK - DtoPodcastOut) ---
     ExampleGetAllPodcasts:
       summary: All public community podcasts (Kotodama)
       description: |
@@ -4265,211 +4684,6 @@ components:
       description: |
         Returns an empty list when no public podcasts (`isPublic: true`) have been published in Otodama yet.
       value: [ ]
-    # --- POST/ podcats (RequestBody - DtoPodcatsIn: title, audioUrl, coverUrl...)
-    ExamplePodcatsAllFields:
-      summary: Create our Update podcats full fields.
-      description: Request body with all required and optional fields
-      value:
-        title: Sunset thoughts by the Ebro
-        audioUrl: https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a
-        coverUrl: https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg
-        fileSizeMb: 2.9
-        durationSeconds: 185
-        isPublic: true
-        userId: 2
-        emotionId: 4
-        spotId: 4
-
-    ExampleMinimalFields:
-      summary: Create our Update podcats minimal fields.
-      description: Request body with minimal  fields
-      value:
-        title: A normal day in Zaragoza
-        audioUrl: https://cdn.otodama.com/podcasts/a-normal-day.mp3
-        coverUrl: null
-        fileSizeMb: 2.2
-        durationSeconds: 140
-        isPublic: true
-        userId: 1
-        emotionId: null
-        spotId: null
-
-    # --- 400 Bad request (Validation Error) - Podcats ---
-    ExampleBadRequestPodcatsFieldMissing:
-      summary: Mandatory fields are missing
-      description: Occurs when the client omits properties marked as required in the DTO.
-      value:
-        errorCode: 400
-        errorMessage: "Validation Error"
-        errors:
-          - "Field 'title' is required"
-          - "Field 'audioUrl' is required"
-          - "Field 'userId' is required"
-
-    ExampleBadRequestPodcatsInvalidFormat:
-      summary: Invalid formats or lengths
-      description: Occurs when data does not meet minimum length or format constraints.
-      value:
-        errorCode: 400
-        errorMessage: "Validation failed"
-        errors:
-          title: "Field 'title' must be between 3 and 150 characters"
-          audioUrl: "Field 'audioUrl' must be a valid URI"
-          coverUrl: "Field 'coverUrl' must be a valid URI"
-          fileSizeMb: "Field 'fileSizeMb' must be greater than or equal to 0"
-          durationSeconds: "Field 'durationSeconds' must be between 1 and 300 seconds"
-
-
-    # --- POST /podcasts (Response 201 Created) & GET /podcasts/{podcastId} (Response 200 OK) - DtoPodcastOut ---
-    ExamplePostPodcastOutFull:
-      summary: Podcast with all fields
-      description: |
-        Returns the persisted voice capsule (*Kotodama*) with all fields, emotion, and map spot populated.
-      value:
-        id: 1
-        contentType: "PODCAST"
-        createdAt: "2026-12-04"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        emotion:
-          id: 4
-          name: "Healing"
-          hexColor: "#7BC47F"
-        spot:
-          id: 4
-          name: "Wind Lookout"
-          city: "Zaragoza"
-        title: "Sunset thoughts by the Ebro"
-        audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
-        coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg"
-        fileSizeMb: 2.9
-        durationSeconds: 185
-        isPublic: true
-        userId: 2
-        emotionId: 4
-        spotId: 4
-
-    ExamplePostPodcastOutMinimal:
-      summary: Podcast with minimal fields
-      description: |
-        Returns the persisted voice capsule (*Kotodama*) when optional cover, emotion, and spot were omitted (`null`).
-      value:
-        id: 2
-        contentType: "PODCAST"
-        createdAt: "2026-12-06"
-        user:
-          id: 1
-          userName: "Santiago"
-          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
-        emotion: null
-        spot: null
-        title: "A normal day in Zaragoza"
-        audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
-        coverUrl: null
-        fileSizeMb: 2.2
-        durationSeconds: 140
-        isPublic: true
-        userId: 1
-        emotionId: null
-        spotId: null
-
-    # --- PUT /podcasts/{podcastId} (Response 200 OK - DtoPodcastOut) ---
-    ExamplePutPodcastOutFull:
-      summary: Updated podcast with all fields
-      description: |
-        200 OK response returning podcast ID 1 after updating its title, emotion, and cover image.
-      value:
-        id: 1
-        contentType: "PODCAST"
-        createdAt: "2026-12-04"
-        user:
-          id: 2
-          userName: "Berto"
-          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
-        emotion:
-          id: 1
-          name: "Calm"
-          hexColor: "#6FA8DC"
-        spot:
-          id: 4
-          name: "Wind Lookout"
-          city: "Zaragoza"
-        title: "Golden hour reflections by the Ebro"
-        audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
-        coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-golden-hour.jpg"
-        fileSizeMb: 2.9
-        durationSeconds: 185
-        isPublic: true
-        userId: 2
-        emotionId: 1
-        spotId: 4
-
-    ExamplePutPodcastOutMinimal:
-      summary: Updated podcast with minimal fields
-      description: |
-        200 OK response returning podcast ID 2 after updating visibility while keeping optional fields as `null`.
-      value:
-        id: 2
-        contentType: "PODCAST"
-        createdAt: "2026-12-06"
-        user:
-          id: 1
-          userName: "Santiago"
-          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
-        emotion: null
-        spot: null
-        title: "A normal day in Zaragoza"
-        audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
-        coverUrl: null
-        fileSizeMb: 2.2
-        durationSeconds: 140
-        isPublic: false
-        userId: 1
-        emotionId: null
-        spotId: null
-
-    # --- 409 Conflict - Podcasts (PUT & DELETE) ---
-    ExampleConflictPodcastDuplicateTitle:
-      summary: Podcast title already exists
-      description: |
-        Occurs when attempting to update a podcast using a `title` that already belongs to another podcast.
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          title: "A podcast with the title 'Sunset thoughts by the Ebro' already exists"
-
-    ExampleConflictPodcastOwnerChange:
-      summary: Podcast owner cannot be reassigned
-      description: |
-        Occurs when attempting to change `userId` on an existing podcast to transfer ownership to another user.
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          userId: "Podcast ownership cannot be transferred to a different user"
-
-    ExampleConflictPodcastInRoute:
-      summary: Podcast belongs to an active Sound Route
-      description: |
-        Occurs when attempting to delete a podcast (e.g., ID 1) that is currently featured as a stop in an active Sound Route (`Route`).
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          podcastId: "Cannot delete podcast with ID 1 because it belongs to an active Sound Route. Remove it from the route first"
-
-    ExampleConflictPodcastHasNotes:
-      summary: Podcast still has attached Notes (Tanzaku)
-      description: |
-        Occurs when attempting to delete a podcast (e.g., ID 2) while community Notes (*Tanzaku*) still reference it (`note.podcastId`).
-      value:
-        errorCode: 409
-        errorMessage: "Conflict"
-        errors:
-          podcastId: "Cannot delete podcast with ID 2 because it still has attached community notes"
 
     # --- GET /users/{userId}/podcasts (Response 200 OK - DtoPodcastOut) ---
     ExampleGetAllPodcastsByUser:
@@ -4555,8 +4769,1208 @@ components:
           emotionId: 4
           spotId: 4
 
-    # ERRORS
-    # 400 Bad Request: Validation error
+    # --- POST & PUT /podcasts (RequestBody - DtoPodcastIn & Responses - DtoPodcastOut) ---
+    ExamplePodcatsAllFields:
+      summary: Create our Update podcats full fields.
+      description: Request body with all required and optional fields
+      value:
+        title: Sunset thoughts by the Ebro
+        audioUrl: https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a
+        coverUrl: https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg
+        fileSizeMb: 2.9
+        durationSeconds: 185
+        isPublic: true
+        userId: 2
+        emotionId: 4
+        spotId: 4
+
+    ExampleMinimalFields:
+      summary: Create our Update podcats minimal fields.
+      description: Request body with minimal  fields
+      value:
+        title: A normal day in Zaragoza
+        audioUrl: https://cdn.otodama.com/podcasts/a-normal-day.mp3
+        coverUrl: null
+        fileSizeMb: 2.2
+        durationSeconds: 140
+        isPublic: true
+        userId: 1
+        emotionId: null
+        spotId: null
+
+    ExamplePostPodcastOutFull:
+      summary: Podcast with all fields
+      description: |
+        Returns the persisted voice capsule (*Kotodama*) with all fields, emotion, and map spot populated.
+      value:
+        id: 1
+        contentType: "PODCAST"
+        createdAt: "2026-12-04"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spot:
+          id: 4
+          name: "Wind Lookout"
+          city: "Zaragoza"
+        title: "Sunset thoughts by the Ebro"
+        audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+        coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg"
+        fileSizeMb: 2.9
+        durationSeconds: 185
+        isPublic: true
+        userId: 2
+        emotionId: 4
+        spotId: 4
+
+    ExamplePostPodcastOutMinimal:
+      summary: Podcast with minimal fields
+      description: |
+        Returns the persisted voice capsule (*Kotodama*) when optional cover, emotion, and spot were omitted (`null`).
+      value:
+        id: 2
+        contentType: "PODCAST"
+        createdAt: "2026-12-06"
+        user:
+          id: 1
+          userName: "Santiago"
+          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        emotion: null
+        spot: null
+        title: "A normal day in Zaragoza"
+        audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
+        coverUrl: null
+        fileSizeMb: 2.2
+        durationSeconds: 140
+        isPublic: true
+        userId: 1
+        emotionId: null
+        spotId: null
+
+    ExamplePutPodcastOutFull:
+      summary: Updated podcast with all fields
+      description: |
+        200 OK response returning podcast ID 1 after updating its title, emotion, and cover image.
+      value:
+        id: 1
+        contentType: "PODCAST"
+        createdAt: "2026-12-04"
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 1
+          name: "Calm"
+          hexColor: "#6FA8DC"
+        spot:
+          id: 4
+          name: "Wind Lookout"
+          city: "Zaragoza"
+        title: "Golden hour reflections by the Ebro"
+        audioUrl: "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a"
+        coverUrl: "https://cdn.otodama.com/podcasts/covers/ebro-golden-hour.jpg"
+        fileSizeMb: 2.9
+        durationSeconds: 185
+        isPublic: true
+        userId: 2
+        emotionId: 1
+        spotId: 4
+
+    ExamplePutPodcastOutMinimal:
+      summary: Updated podcast with minimal fields
+      description: |
+        200 OK response returning podcast ID 2 after updating visibility while keeping optional fields as `null`.
+      value:
+        id: 2
+        contentType: "PODCAST"
+        createdAt: "2026-12-06"
+        user:
+          id: 1
+          userName: "Santiago"
+          avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+        emotion: null
+        spot: null
+        title: "A normal day in Zaragoza"
+        audioUrl: "https://cdn.otodama.com/podcasts/a-normal-day.mp3"
+        coverUrl: null
+        fileSizeMb: 2.2
+        durationSeconds: 140
+        isPublic: false
+        userId: 1
+        emotionId: null
+        spotId: null
+
+    # --- 400 Bad Request (Validation Error) - Podcasts ---
+    ExampleBadRequestPodcatsFieldMissing:
+      summary: Mandatory fields are missing
+      description: Occurs when the client omits properties marked as required in the DTO.
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          - "Field 'title' is required"
+          - "Field 'audioUrl' is required"
+          - "Field 'userId' is required"
+
+    ExampleBadRequestPodcatsInvalidFormat:
+      summary: Invalid formats or lengths
+      description: Occurs when data does not meet minimum length or format constraints.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          title: "Field 'title' must be between 3 and 150 characters"
+          audioUrl: "Field 'audioUrl' must be a valid URI"
+          coverUrl: "Field 'coverUrl' must be a valid URI"
+          fileSizeMb: "Field 'fileSizeMb' must be greater than or equal to 0"
+          durationSeconds: "Field 'durationSeconds' must be between 1 and 300 seconds"
+
+    # --- 409 Conflict - Podcasts (PUT & DELETE) ---
+    ExampleConflictPodcastDuplicateTitle:
+      summary: Podcast title already exists
+      description: |
+        Occurs when attempting to update a podcast using a `title` that already belongs to another podcast.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          title: "A podcast with the title 'Sunset thoughts by the Ebro' already exists"
+
+    ExampleConflictPodcastPrivateInRoute:
+      summary: Podcast in active Sound Route cannot be made private
+      description: |
+        Occurs when attempting to set `isPublic: false` on a podcast (e.g., ID 1) that is currently featured as a stop in an active public Sound Route (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isPublic: "Cannot set podcast ID 1 to private while it is part of an active public Sound Route"
+
+    ExampleConflictPodcastInRoute:
+      summary: Podcast belongs to an active Sound Route
+      description: |
+        Occurs when attempting to delete a podcast (e.g., ID 1) that is currently featured as a stop in an active Sound Route (`Route`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          podcastId: "Cannot delete podcast with ID 1 because it belongs to an active Sound Route. Remove it from the route first"
+
+    ExampleConflictPodcastHasNotes:
+      summary: Podcast still has attached Notes (Tanzaku)
+      description: |
+        Occurs when attempting to delete a podcast (e.g., ID 2) while community Notes (*Tanzaku*) still reference it (`note.podcastId`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          podcastId: "Cannot delete podcast with ID 2 because it still has attached community notes"
+
+
+    # ====================================================
+    # NOTES
+    # ====================================================
+    # --- GET /notes (Response 200 OK - DtoNoteOut) ---
+    ExampleGetAllNotes:
+      summary: All public community notes (Tanzaku)
+      description: |
+        Returns all public notes (`isPublic: true`) shared across **Otodama** by different users (`Berto`, `Santiago`, and `Hana`). Each note is
+        linked to at most one target (`songId`, `spotId`, `podcastId`, or `routeId`).
+      value:
+        - id: 1
+          contentType: "NOTE"
+          createdAt: "2026-12-05"
+          likesCount: 14
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 3
+            name: "Euphoria"
+            hexColor: "#F2A65A"
+          spot: null
+          song:
+            id: 2
+            title: "New Woman"
+            artistName: "Lisa y Rosalía"
+          podcast: null
+          route: null
+          title: "On the riverbank, I wrote to myself"
+          message: "I sat by the riverbank and wrote while listening to New Woman on repeat."
+          imageUrl: "https://cdn.otodama.com/notes/riverbank.jpg"
+          isPublic: true
+          relevanceScore: 4.6
+          userId: 2
+          emotionId: 3
+          spotId: null
+          songId: 2
+          podcastId: null
+          routeId: null
+        - id: 2
+          contentType: "NOTE"
+          createdAt: "2026-12-06"
+          likesCount: 9
+          user:
+            id: 1
+            userName: "Santiago"
+            avatarUrl: "https://cdn.otodama.com/avatars/santi.jpg"
+          emotion:
+            id: 1
+            name: "Calm"
+            hexColor: "#6FA8DC"
+          spot:
+            id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+          song: null
+          podcast: null
+          route: null
+          title: "Quiet bench facing the Ebro"
+          message: "Best spot in Zaragoza to catch the sunset breeze and clear your head."
+          imageUrl: null
+          isPublic: true
+          relevanceScore: 4.8
+          userId: 1
+          emotionId: 1
+          spotId: 4
+          songId: null
+          podcastId: null
+          routeId: null
+        - id: 3
+          contentType: "NOTE"
+          createdAt: "2026-12-08"
+          likesCount: 21
+          user:
+            id: 3
+            userName: "Hana"
+            avatarUrl: null
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spot: null
+          song: null
+          podcast: null
+          route:
+            id: 1
+            title: "The Calm and Ebro Route"
+            totalDistanceKm: 4.5
+          title: "Peaceful evening walk along the trail"
+          message: "Completed the whole sound trail at dusk — every stop matched the river atmosphere."
+          imageUrl: "https://cdn.otodama.com/notes/ebro-dusk.jpg"
+          isPublic: true
+          relevanceScore: 4.9
+          userId: 3
+          emotionId: 4
+          spotId: null
+          songId: null
+          podcastId: null
+          routeId: 1
+
+    ExampleGetNotesEmpty:
+      summary: Empty public note list
+      description: |
+        Returns an empty list when no public notes (`isPublic: true`) have been published in Otodama yet.
+      value: [ ]
+
+    # --- GET /users/{userId}/notes (Response 200 OK - DtoNoteOut) ---
+    ExampleGetAllNotesByUser:
+      summary: All notes written by user 2 (public and private)
+      description: |
+        Returns all notes (*Tanzaku*) written by user `2` (`Berto`), including both public notes (`isPublic: true`) and private *Kakurega* notes
+        (`isPublic: false`).
+      value:
+        - id: 1
+          contentType: "NOTE"
+          createdAt: "2026-12-05"
+          likesCount: 14
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 3
+            name: "Euphoria"
+            hexColor: "#F2A65A"
+          spot: null
+          song:
+            id: 2
+            title: "New Woman"
+            artistName: "Lisa y Rosalía"
+          podcast: null
+          route: null
+          title: "On the riverbank, I wrote to myself"
+          message: "I sat by the riverbank and wrote while listening to New Woman on repeat."
+          imageUrl: "https://cdn.otodama.com/notes/riverbank.jpg"
+          isPublic: true
+          relevanceScore: 4.6
+          userId: 2
+          emotionId: 3
+          spotId: null
+          songId: 2
+          podcastId: null
+          routeId: null
+        - id: 4
+          contentType: "NOTE"
+          createdAt: "2026-12-09"
+          likesCount: 0
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion: null
+          spot: null
+          song: null
+          podcast: null
+          route: null
+          title: "Midnight reflection"
+          message: "Saving this thought quietly before going to sleep."
+          imageUrl: null
+          isPublic: false
+          relevanceScore: null
+          userId: 2
+          emotionId: null
+          spotId: null
+          songId: null
+          podcastId: null
+          routeId: null
+
+    ExampleGetQueryNotesPublic:
+      summary: Public notes of user 2 (isPublic=true)
+      description: |
+        Response when filtering with `GET /users/2/notes?isPublic=true`. Returns only the user's public notes, excluding private *Kakurega* notes
+        (such as ID 4).
+      value:
+        - id: 1
+          contentType: "NOTE"
+          createdAt: "2026-12-05"
+          likesCount: 14
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 3
+            name: "Euphoria"
+            hexColor: "#F2A65A"
+          spot: null
+          song:
+            id: 2
+            title: "New Woman"
+            artistName: "Lisa y Rosalía"
+          podcast: null
+          route: null
+          title: "On the riverbank, I wrote to myself"
+          message: "I sat by the riverbank and wrote while listening to New Woman on repeat."
+          imageUrl: "https://cdn.otodama.com/notes/riverbank.jpg"
+          isPublic: true
+          relevanceScore: 4.6
+          userId: 2
+          emotionId: 3
+          spotId: null
+          songId: 2
+          podcastId: null
+          routeId: null
+
+    # --- POST & PUT /notes (RequestBody - DtoNoteIn & Responses - DtoNoteOut) ---
+    ExamplePostNoteInFull:
+      summary: Create or update note attached to a song
+      description: |
+        Request body with all fields populated, attaching the note to song ID 2 (`New Woman`) with emotion ID 3 (`Euphoria`). The other target IDs
+        remain `null`.
+      value:
+        title: "On the riverbank, I wrote to myself"
+        message: "I sat by the riverbank and wrote while listening to New Woman on repeat."
+        imageUrl: "https://cdn.otodama.com/notes/riverbank.jpg"
+        isPublic: true
+        relevanceScore: 4.6
+        userId: 2
+        emotionId: 3
+        spotId: null
+        songId: 2
+        podcastId: null
+        routeId: null
+
+    ExamplePostNoteInMinimal:
+      summary: Create or update minimal private note
+      description: |
+        Request body with required fields only (private note in Kakurega without image, emotion, or linked target).
+      value:
+        title: "Midnight reflection"
+        message: "Saving this thought quietly before going to sleep."
+        imageUrl: null
+        isPublic: false
+        relevanceScore: null
+        userId: 2
+        emotionId: null
+        spotId: null
+        songId: null
+        podcastId: null
+        routeId: null
+
+    ExamplePostNoteOutFull:
+      summary: Note with all fields (linked to song)
+      description: |
+        Returns the persisted note (*Tanzaku*) linked to song ID 2 with `likesCount` initialized by the server.
+      value:
+        id: 1
+        contentType: "NOTE"
+        createdAt: "2026-12-05"
+        likesCount: 0
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 3
+          name: "Euphoria"
+          hexColor: "#F2A65A"
+        spot: null
+        song:
+          id: 2
+          title: "New Woman"
+          artistName: "Lisa y Rosalía"
+        podcast: null
+        route: null
+        title: "On the riverbank, I wrote to myself"
+        message: "I sat by the riverbank and wrote while listening to New Woman on repeat."
+        imageUrl: "https://cdn.otodama.com/notes/riverbank.jpg"
+        isPublic: true
+        relevanceScore: 4.6
+        userId: 2
+        emotionId: 3
+        spotId: null
+        songId: 2
+        podcastId: null
+        routeId: null
+
+    ExamplePostNoteOutMinimal:
+      summary: Minimal private note (Kakurega)
+      description: |
+        Returns the persisted private note when optional image, emotion, and target references were omitted (`null`).
+      value:
+        id: 4
+        contentType: "NOTE"
+        createdAt: "2026-12-09"
+        likesCount: 0
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion: null
+        spot: null
+        song: null
+        podcast: null
+        route: null
+        title: "Midnight reflection"
+        message: "Saving this thought quietly before going to sleep."
+        imageUrl: null
+        isPublic: false
+        relevanceScore: null
+        userId: 2
+        emotionId: null
+        spotId: null
+        songId: null
+        podcastId: null
+        routeId: null
+
+    ExamplePutNoteOutFull:
+      summary: Updated note with new message and emotion
+      description: |
+        200 OK response returning note ID 1 after updating its message and linked emotion (`Healing`, `#7BC47F`).
+      value:
+        id: 1
+        contentType: "NOTE"
+        createdAt: "2026-12-05"
+        likesCount: 14
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spot: null
+        song:
+          id: 2
+          title: "New Woman"
+          artistName: "Lisa y Rosalía"
+        podcast: null
+        route: null
+        title: "On the riverbank, I wrote to myself"
+        message: "Updated reflection after listening again to New Woman by the Ebro."
+        imageUrl: "https://cdn.otodama.com/notes/riverbank.jpg"
+        isPublic: true
+        relevanceScore: 4.8
+        userId: 2
+        emotionId: 4
+        spotId: null
+        songId: 2
+        podcastId: null
+        routeId: null
+
+    ExamplePutNoteOutMinimal:
+      summary: Updated private note published to a spot
+      description: |
+        200 OK response returning note ID 4 after switching `isPublic` to `true` and anchoring it to spot ID 4 (`Wind Lookout`).
+      value:
+        id: 4
+        contentType: "NOTE"
+        createdAt: "2026-12-09"
+        likesCount: 0
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion: null
+        spot:
+          id: 4
+          name: "Wind Lookout"
+          city: "Zaragoza"
+        song: null
+        podcast: null
+        route: null
+        title: "Midnight reflection"
+        message: "Saving this thought quietly before going to sleep."
+        imageUrl: null
+        isPublic: true
+        relevanceScore: null
+        userId: 2
+        emotionId: null
+        spotId: 4
+        songId: null
+        podcastId: null
+        routeId: null
+
+    # --- 400 Bad Request (Validation Error) - Notes ---
+    ExampleBadRequestNotesFieldMissing:
+      summary: Mandatory note fields are missing
+      description: |
+        Occurs when the client omits required properties defined in `DtoNoteIn` (`title`, `message`, or `userId`).
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          title: "Field 'title' is required"
+          message: "Field 'message' is required"
+          userId: "Field 'userId' is required"
+
+    ExampleBadRequestNotesInvalidFormat:
+      summary: Invalid note format, length, or range
+      description: |
+        Occurs when fields fail length/URI/range constraints or when more than one target (`spotId`, `songId`, `podcastId`, `routeId`) is sent
+        simultaneously.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          title: "Field 'title' must be between 3 and 50 characters"
+          imageUrl: "Field 'imageUrl' must be a valid URI"
+          relevanceScore: "Field 'relevanceScore' must be between 0.0 and 5.0"
+
+    # --- 409 Conflict - Notes (POST & PUT) ---
+    ExampleConflictNoteDuplicateTitle:
+      summary: Note title already exists
+      description: |
+        Occurs when attempting to update a note using a `title` that already belongs to another note.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          title: "A note with the title 'Quiet bench facing the Ebro' already exists"
+
+    ExampleConflictNoteMultipleTargets:
+      summary: Multiple targets assigned to the same note
+      description: |
+        Occurs when attempting to link a note to more than one target (`spotId`, `songId`, `podcastId`, or `routeId`) at the same time.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          target: "A note can only be attached to one target at a time (spotId, songId, podcastId, or routeId)"
+
+
+    # ====================================================
+    # ROUTES
+    # ====================================================
+    # --- GET /routes (Response 200 OK - DtoRouteOut) ---
+    ExampleGetAllRoutes:
+      summary: All public community sound routes (Michi)
+      description: |
+        Returns all public sound routes (`isPublic: true`) shared across **Otodama** by different users (`Berto` and `Santiago`), including verified and community trails. Private draft routes (`isPublic: false`) are excluded.
+      value:
+        - id: 1
+          contentType: "ROUTE"
+          createdAt: "2026-12-04"
+          isVerifiedTrail: true
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+            - id: 2
+              name: "El Pilar Square"
+              city: "Zaragoza"
+          songs:
+            - id: 1
+              title: "Fan de ti"
+              artistName: "Sidecars"
+            - id: 4
+              title: "Nuvole Bianche"
+              artistName: "Ludovico Einaudi"
+          podcasts:
+            - id: 1
+              title: "Sunset thoughts by the Ebro"
+          title: "The Calm and Ebro Route"
+          description: "Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes."
+          totalDistanceKm: 4.5
+          estimatedDurationMin: 55
+          isPublic: true
+          bannerUrl: "https://cdn.otodama.com/routes/ebro-calma-banner.jpg"
+          userId: 2
+          emotionId: 4
+          spotIds:
+            - 3
+            - 4
+            - 2
+          songIds:
+            - 1
+            - 4
+          podcastIds:
+            - 1
+        - id: 2
+          contentType: "ROUTE"
+          createdAt: "2026-12-07"
+          isVerifiedTrail: false
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 1
+            name: "Calm"
+            hexColor: "#6FA8DC"
+          spots:
+            - id: 5
+              name: "Ermita de Vila-real"
+              city: "Castellón"
+            - id: 6
+              name: "Banquito de Alcossebre"
+              city: "Castellón"
+          songs: []
+          podcasts: []
+          title: "Castellón Sea and Hermitage Walk"
+          description: "Quiet Mediterranean trail connecting the hermitage acoustics in Vila-real with the sea breeze bench in Alcossebre."
+          totalDistanceKm: 6.2
+          estimatedDurationMin: 75
+          isPublic: true
+          bannerUrl: null
+          userId: 2
+          emotionId: 1
+          spotIds:
+            - 5
+            - 6
+          songIds: []
+          podcastIds: []
+
+    ExampleGetRoutesEmpty:
+      summary: Empty public route list
+      description: |
+        Returns an empty list when no public sound routes (`isPublic: true`) have been published in Otodama yet.
+      value: []
+
+    # --- GET /users/{userId}/routes (Response 200 OK - DtoRouteOut) ---
+    ExampleGetAllRoutesByUser:
+      summary: All routes created by user 2 (public and private drafts)
+      description: |
+        Returns all sound routes (*Michi*) created by user `2` (`Berto`), including verified public trails and private drafts (`isPublic: false`).
+      value:
+        - id: 1
+          contentType: "ROUTE"
+          createdAt: "2026-12-04"
+          isVerifiedTrail: true
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+            - id: 2
+              name: "El Pilar Square"
+              city: "Zaragoza"
+          songs:
+            - id: 1
+              title: "Fan de ti"
+              artistName: "Sidecars"
+            - id: 4
+              title: "Nuvole Bianche"
+              artistName: "Ludovico Einaudi"
+          podcasts:
+            - id: 1
+              title: "Sunset thoughts by the Ebro"
+          title: "The Calm and Ebro Route"
+          description: "Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes."
+          totalDistanceKm: 4.5
+          estimatedDurationMin: 55
+          isPublic: true
+          bannerUrl: "https://cdn.otodama.com/routes/ebro-calma-banner.jpg"
+          userId: 2
+          emotionId: 4
+          spotIds:
+            - 3
+            - 4
+            - 2
+          songIds:
+            - 1
+            - 4
+          podcastIds:
+            - 1
+        - id: 3
+          contentType: "ROUTE"
+          createdAt: "2026-12-09"
+          isVerifiedTrail: false
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion: null
+          spots:
+            - id: 1
+              name: "Water Park"
+              city: "Zaragoza"
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+          songs: []
+          podcasts: []
+          title: "Morning Riverside Draft"
+          description: "Private draft route testing a short morning walk from the Water Park to Stone Bridge."
+          totalDistanceKm: 2.8
+          estimatedDurationMin: 35
+          isPublic: false
+          bannerUrl: null
+          userId: 2
+          emotionId: null
+          spotIds:
+            - 1
+            - 3
+          songIds: []
+          podcastIds: []
+
+    ExampleGetQueryRoutesVerified:
+      summary: Officially verified routes of user 2 (isVerifiedTrail=true)
+      description: |
+        Response when filtering with `GET /users/2/routes?isVerifiedTrail=true`. Returns only officially verified trails created by user `2`.
+      value:
+        - id: 1
+          contentType: "ROUTE"
+          createdAt: "2026-12-04"
+          isVerifiedTrail: true
+          user:
+            id: 2
+            userName: "Berto"
+            avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+          emotion:
+            id: 4
+            name: "Healing"
+            hexColor: "#7BC47F"
+          spots:
+            - id: 3
+              name: "Stone Bridge"
+              city: "Zaragoza"
+            - id: 4
+              name: "Wind Lookout"
+              city: "Zaragoza"
+            - id: 2
+              name: "El Pilar Square"
+              city: "Zaragoza"
+          songs:
+            - id: 1
+              title: "Fan de ti"
+              artistName: "Sidecars"
+            - id: 4
+              title: "Nuvole Bianche"
+              artistName: "Ludovico Einaudi"
+          podcasts:
+            - id: 1
+              title: "Sunset thoughts by the Ebro"
+          title: "The Calm and Ebro Route"
+          description: "Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes."
+          totalDistanceKm: 4.5
+          estimatedDurationMin: 55
+          isPublic: true
+          bannerUrl: "https://cdn.otodama.com/routes/ebro-calma-banner.jpg"
+          userId: 2
+          emotionId: 4
+          spotIds:
+            - 3
+            - 4
+            - 2
+          songIds:
+            - 1
+            - 4
+          podcastIds:
+            - 1
+
+    # --- POST /routes (RequestBody - DtoRouteIn & Response 201 Created - DtoRouteOut) ---
+    ExamplePostRouteInFull:
+      summary: Create sound route with all fields
+      description: |
+        Request body creating a public sound route connecting 3 spots in Zaragoza with songs, a podcast, emotion, and panoramic banner.
+      value:
+        title: "The Calm and Ebro Route"
+        description: "Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes."
+        totalDistanceKm: 4.5
+        estimatedDurationMin: 55
+        isPublic: true
+        bannerUrl: "https://cdn.otodama.com/routes/ebro-calma-banner.jpg"
+        userId: 2
+        emotionId: 4
+        spotIds:
+          - 3
+          - 4
+          - 2
+        songIds:
+          - 1
+          - 4
+        podcastIds:
+          - 1
+
+    ExamplePostRouteInMinimal:
+      summary: Create minimal private draft route
+      description: |
+        Request body with required fields only (2 spots minimum, private draft without banner, emotion, songs, or podcasts).
+      value:
+        title: "Morning Riverside Draft"
+        description: "Private draft route testing a short morning walk from the Water Park to Stone Bridge."
+        totalDistanceKm: null
+        estimatedDurationMin: null
+        isPublic: false
+        bannerUrl: null
+        userId: 2
+        emotionId: null
+        spotIds:
+          - 1
+          - 3
+        songIds: []
+        podcastIds: []
+
+    ExamplePostRouteOutFull:
+      summary: Route with all fields
+      description: |
+        Returns the persisted sound route with all spot, song, podcast, emotion, and creator summaries populated (`isVerifiedTrail` initialized to `false` on creation).
+      value:
+        id: 1
+        contentType: "ROUTE"
+        createdAt: "2026-12-04"
+        isVerifiedTrail: false
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spots:
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+          - id: 4
+            name: "Wind Lookout"
+            city: "Zaragoza"
+          - id: 2
+            name: "El Pilar Square"
+            city: "Zaragoza"
+        songs:
+          - id: 1
+            title: "Fan de ti"
+            artistName: "Sidecars"
+          - id: 4
+            title: "Nuvole Bianche"
+            artistName: "Ludovico Einaudi"
+        podcasts:
+          - id: 1
+            title: "Sunset thoughts by the Ebro"
+        title: "The Calm and Ebro Route"
+        description: "Peaceful sound walk along the Ebro riverbank designed to unwind at sunset with ambient music and voice notes."
+        totalDistanceKm: 4.5
+        estimatedDurationMin: 55
+        isPublic: true
+        bannerUrl: "https://cdn.otodama.com/routes/ebro-calma-banner.jpg"
+        userId: 2
+        emotionId: 4
+        spotIds:
+          - 3
+          - 4
+          - 2
+        songIds:
+          - 1
+          - 4
+        podcastIds:
+          - 1
+
+    ExamplePostRouteOutMinimal:
+      summary: Minimal private draft route
+      description: |
+        Returns the persisted draft route with 2 spots and optional fields omitted (`null` / `[]`).
+      value:
+        id: 3
+        contentType: "ROUTE"
+        createdAt: "2026-12-09"
+        isVerifiedTrail: false
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion: null
+        spots:
+          - id: 1
+            name: "Water Park"
+            city: "Zaragoza"
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        songs: []
+        podcasts: []
+        title: "Morning Riverside Draft"
+        description: "Private draft route testing a short morning walk from the Water Park to Stone Bridge."
+        totalDistanceKm: null
+        estimatedDurationMin: null
+        isPublic: false
+        bannerUrl: null
+        userId: 2
+        emotionId: null
+        spotIds:
+          - 1
+          - 3
+        songIds: []
+        podcastIds: []
+
+    # --- PUT /routes/{routeId} (RequestBody - DtoRouteIn & Response 200 OK - DtoRouteOut) ---
+    ExamplePutRouteInFull:
+      summary: Update route stops, distance, and soundtrack
+      description: |
+        Request body updating a community sound route's description, distance, duration, and featured songs.
+      value:
+        title: "Castellón Sea and Hermitage Walk"
+        description: "Updated Mediterranean walk with golden-hour acoustic stops in Vila-real and Alcossebre."
+        totalDistanceKm: 6.5
+        estimatedDurationMin: 80
+        isPublic: true
+        bannerUrl: "https://cdn.otodama.com/routes/castellon-sea-banner.jpg"
+        userId: 2
+        emotionId: 1
+        spotIds:
+          - 5
+          - 6
+        songIds:
+          - 4
+        podcastIds: []
+
+    ExamplePutRouteInMinimal:
+      summary: Publish private draft route to the community map
+      description: |
+        Request body switching draft route ID 3 from private (`isPublic: false`) to public (`isPublic: true`).
+      value:
+        title: "Morning Riverside Walk"
+        description: "Short morning walk from the Water Park to Stone Bridge along the Ebro."
+        totalDistanceKm: 2.8
+        estimatedDurationMin: 35
+        isPublic: true
+        bannerUrl: null
+        userId: 2
+        emotionId: 4
+        spotIds:
+          - 1
+          - 3
+        songIds: []
+        podcastIds: []
+
+    ExamplePutRouteOutFull:
+      summary: Updated community route with all fields
+      description: |
+        200 OK response returning route ID 2 after updating its description, banner, and soundtrack.
+      value:
+        id: 2
+        contentType: "ROUTE"
+        createdAt: "2026-12-07"
+        isVerifiedTrail: false
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 1
+          name: "Calm"
+          hexColor: "#6FA8DC"
+        spots:
+          - id: 5
+            name: "Ermita de Vila-real"
+            city: "Castellón"
+          - id: 6
+            name: "Banquito de Alcossebre"
+            city: "Castellón"
+        songs:
+          - id: 4
+            title: "Nuvole Bianche"
+            artistName: "Ludovico Einaudi"
+        podcasts: []
+        title: "Castellón Sea and Hermitage Walk"
+        description: "Updated Mediterranean walk with golden-hour acoustic stops in Vila-real and Alcossebre."
+        totalDistanceKm: 6.5
+        estimatedDurationMin: 80
+        isPublic: true
+        bannerUrl: "https://cdn.otodama.com/routes/castellon-sea-banner.jpg"
+        userId: 2
+        emotionId: 1
+        spotIds:
+          - 5
+          - 6
+        songIds:
+          - 4
+        podcastIds: []
+
+    ExamplePutRouteOutMinimal:
+      summary: Updated draft route now public
+      description: |
+        200 OK response returning route ID 3 after publishing it (`isPublic: true`) with emotion ID 4 (`Healing`).
+      value:
+        id: 3
+        contentType: "ROUTE"
+        createdAt: "2026-12-09"
+        isVerifiedTrail: false
+        user:
+          id: 2
+          userName: "Berto"
+          avatarUrl: "https://cdn.otodama.com/avatars/berto.jpg"
+        emotion:
+          id: 4
+          name: "Healing"
+          hexColor: "#7BC47F"
+        spots:
+          - id: 1
+            name: "Water Park"
+            city: "Zaragoza"
+          - id: 3
+            name: "Stone Bridge"
+            city: "Zaragoza"
+        songs: []
+        podcasts: []
+        title: "Morning Riverside Walk"
+        description: "Short morning walk from the Water Park to Stone Bridge along the Ebro."
+        totalDistanceKm: 2.8
+        estimatedDurationMin: 35
+        isPublic: true
+        bannerUrl: null
+        userId: 2
+        emotionId: 4
+        spotIds:
+          - 1
+          - 3
+        songIds: []
+        podcastIds: []
+
+    # --- 400 Bad Request (Validation Error) - Routes ---
+    ExampleBadRequestRoutesFieldMissing:
+      summary: Mandatory route fields are missing
+      description: |
+        Occurs when the client omits required properties defined in `DtoRouteIn` (`title`, `description`, `userId`, or `spotIds`).
+      value:
+        errorCode: 400
+        errorMessage: "Validation Error"
+        errors:
+          title: "Field 'title' is required"
+          description: "Field 'description' is required"
+          userId: "Field 'userId' is required"
+          spotIds: "Field 'spotIds' is required"
+
+    ExampleBadRequestRoutesInvalidFormat:
+      summary: Invalid route format, range, or insufficient spots
+      description: |
+        Occurs when fields fail length/URI/range constraints or when fewer than 2 distinct spots are provided in `spotIds`.
+      value:
+        errorCode: 400
+        errorMessage: "Validation failed"
+        errors:
+          title: "Field 'title' must be between 3 and 100 characters"
+          totalDistanceKm: "Field 'totalDistanceKm' must be greater than or equal to 0"
+          estimatedDurationMin: "Field 'estimatedDurationMin' must be at least 1 minute"
+          spotIds: "A sound route must include at least 2 distinct spot IDs"
+
+    # --- 409 Conflict - Routes (PUT & DELETE) ---
+    ExampleConflictRouteDuplicateTitle:
+      summary: Route title already exists
+      description: |
+        Occurs when attempting to create or update a route using a `title` that already belongs to another route.
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          title: "A route with the title 'The Calm and Ebro Route' already exists"
+
+    ExampleConflictRouteVerifiedUpdate:
+      summary: Officially verified trail cannot be modified
+      description: |
+        Occurs when attempting to update a route that is marked as an officially verified Otodama trail (`isVerifiedTrail: true`, e.g., ID 1).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isVerifiedTrail: "Officially verified trails (isVerifiedTrail=true) cannot be modified"
+
+    ExampleConflictRouteVerifiedDelete:
+      summary: Officially verified trail cannot be deleted
+      description: |
+        Occurs when attempting to delete an officially verified Otodama trail (`isVerifiedTrail: true`, e.g., ID 1).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          isVerifiedTrail: "Officially verified trails (isVerifiedTrail=true) cannot be deleted"
+
+    ExampleConflictRouteHasNotes:
+      summary: Route still has attached Notes (Tanzaku)
+      description: |
+        Occurs when attempting to delete a community route (e.g., ID 2) while community Notes (*Tanzaku*) still reference it (`note.routeId`).
+      value:
+        errorCode: 409
+        errorMessage: "Conflict"
+        errors:
+          routeId: "Cannot delete route with ID 2 because it still has attached community notes"
+
+
+    # ====================================================
+    # GENERIC ERRORS
+    # ====================================================
+    # --- 400 Bad Request (Path / Query Parameter Validation) ---
     InvalidDataType:
       summary: Non-numeric data type
       description: Occurs when text or special characters are submitted instead of an integer.
@@ -4565,6 +5979,7 @@ components:
         errorMessage: "Bad Request"
         errors:
           - "Parameter 'Id' must be a valid integer"
+
     InvalidIdValue:
       summary: ID value out of range
       description: Occurs when the submitted number is zero or negative.
@@ -4574,7 +5989,7 @@ components:
         errors:
           - "Parameter 'Id' must be a positive integer greater than 0"
 
-    # 404 The resource Not found
+    # --- 404 Not Found ---
     NonExistentResourceId:
       summary: Non-existent resource ID
       description: Occurs when requesting a resource using an identifier that does not exist in the system.
@@ -4583,6 +5998,7 @@ components:
         errorMessage: "Not Found"
         errors:
           - "The requested resource with ID 9999 was not found"
+
     DeletedResource:
       summary: Deleted resource
       description: Occurs when trying to access a resource that has been previously removed or deleted.
@@ -4592,7 +6008,7 @@ components:
         errors:
           - "The requested resource no longer exists or has been deleted"
 
-    # 409 The resource already exists or conflicts with existing data
+    # --- 409 Conflict (Generic) ---
     DuplicateResource:
       summary: Duplicate resource or identifier
       description: Occurs when an attempt is made to create or update a record with a unique value that already exists in the system.
@@ -4601,6 +6017,7 @@ components:
         errorMessage: "Conflict"
         errors:
           - "A resource with the provided unique identifier already exists"
+
     InvalidResourceState:
       summary: Conflict with the current state of the resource
       description: Occurs when the operation conflicts with business rules or the current state of the data.
@@ -4610,7 +6027,7 @@ components:
         errors:
           - "The operation cannot be completed due to the current state of the resource"
 
-    # 500 Internal server error
+    # --- 500 Internal Server Error ---
     ExampleInternalError1:
       summary: Database connection error
       description: Occurs when the server loses its connection to the database engine
@@ -4619,6 +6036,7 @@ components:
         errorMessage: "Internal Server Error"
         errors:
           - "Database connection timeout after 5000ms"
+
     ExampleInternalError2:
       summary: Unhandled exception on the server
       description: Occurs when an internal service fails or an unexpected runtime error happens.
@@ -4628,4 +6046,3 @@ components:
         errors:
           - "Unexpected null pointer exception while processing request"
           - "contact system administrator with trace ID: req-98765"
-
