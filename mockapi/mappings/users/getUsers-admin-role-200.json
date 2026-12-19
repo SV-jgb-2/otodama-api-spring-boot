@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPat": "/users",
+    "queryParameters": {
+      "isActive": {
+        "equalTo": "ADMIN_ROLE"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "general/response-empty-list.json"
+  }
+}

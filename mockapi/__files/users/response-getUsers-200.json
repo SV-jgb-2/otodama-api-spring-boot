@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "email": "santiago@otodama.com",
+    "role": "USER_ROLE",
+    "isActive": true,
+    "createdAt": "2026-03-12",
+    "userName": "Santiago",
+    "avatarUrl": "https://cdn.otodama.com/avatars/santi.jpg"
+  },
+  {
+    "id": 2,
+    "email": "berto@otodama.com",
+    "role": "USER_ROLE",
+    "isActive": true,
+    "createdAt": "2025-12-03",
+    "userName": "Berto",
+    "avatarUrl": null
+  },
+  {
+    "id": 3,
+    "email": "pluto@otodama.com",
+    "role": "USER_ROLE",
+    "isActive": false,
+    "createdAt": "2026-12-06",
+    "userName": "Pluto",
+    "avatarUrl": null
+  },
+  {
+    "id": 4,
+    "email": "pepito@otodama.com",
+    "role": "USER_ROLE",
+    "isActive": true,
+    "createdAt": "2026-03-10",
+    "userName": "Pepito",
+    "avatarUrl": "https://cdn.otodama.com/avatars/pepito.jpg"
+  },
+  {
+    "id": 5,
+    "email": "mati@otodama.com",
+    "role": "USER_ROLE",
+    "isActive": true,
+    "createdAt": "2025-02-08",
+    "userName": "Mati",
+    "avatarUrl": null
+  },
+  {
+    "id": 6,
+    "email": "juanma@otodama.com",
+    "role": "USER_ROLE",
+    "isActive": false,
+    "createdAt": "2026-07-02",
+    "userName": "Juanma",
+    "avatarUrl": null
+  }
+]
+

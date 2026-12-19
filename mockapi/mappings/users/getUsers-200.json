@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPat": "/users"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "users/response-getUsers-200.json"
+  }
+}
