@@ -1,0 +1,22 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/emotions",
+    "queryParameters": {
+      "includeSystem": {
+        "equalTo": "true"
+      },
+      "userId": {
+        "equalTo": "2"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "emotions/response-getEmotions-systemDefault-plusUser-200.json"
+  }
+}

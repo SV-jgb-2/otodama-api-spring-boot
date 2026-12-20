@@ -1,0 +1,10 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Validation failed",
+  "errors": {
+    "name": "Field 'name' must be between 3 and 100 characters",
+    "description": "Field 'description' must be at most 500 characters long",
+    "iconUrl": "Field 'iconUrl' must be a valid URI",
+    "energyLevel": "Field 'energyLevel' must be a number between 0 and 10"
+  }
+}

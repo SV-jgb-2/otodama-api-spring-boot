@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Calm",
+    "hexColor": "#6FA8DC",
+    "iconUrl": "https://cdn.otodama.com/icons/calm.svg",
+    "description": "Serene mental peace and unhurried rhythm",
+    "energyLevel": 2,
+    "isPositive": true,
+    "userId": null
+  },
+  {
+    "id": 2,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Nostalgia",
+    "hexColor": "#9D85C4",
+    "iconUrl": "https://cdn.otodama.com/icons/nostalgia.svg",
+    "description": "Sweet memories and golden-hour longing",
+    "energyLevel": 3,
+    "isPositive": false,
+    "userId": null
+  },
+  {
+    "id": 3,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Euphoria",
+    "hexColor": "#F2A65A",
+    "iconUrl": "https://cdn.otodama.com/icons/euphoria.svg",
+    "description": "Warm joy, bright energy, and celebration",
+    "energyLevel": 9,
+    "isPositive": true,
+    "userId": null
+  },
+  {
+    "id": 4,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Healing",
+    "hexColor": "#7BC47F",
+    "iconUrl": "https://cdn.otodama.com/icons/healing.svg",
+    "description": "Nature, relief, and deep breathing",
+    "energyLevel": 4,
+    "isPositive": true,
+    "userId": null
+  },
+  {
+    "id": 5,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Mystery",
+    "hexColor": "#4A5D78",
+    "iconUrl": "https://cdn.otodama.com/icons/mystery.svg",
+    "description": "Quiet night alleys and intriguing atmospheres",
+    "energyLevel": 5,
+    "isPositive": false,
+    "userId": null
+  },
+  {
+    "id": 6,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Inspiration",
+    "hexColor": "#E07A9A",
+    "iconUrl": "https://cdn.otodama.com/icons/inspiration.svg",
+    "description": "Creative spark, art, and motivation",
+    "energyLevel": 7,
+    "isPositive": true,
+    "userId": null
+  }
+]

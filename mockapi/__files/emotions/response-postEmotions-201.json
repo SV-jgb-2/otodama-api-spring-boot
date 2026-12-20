@@ -1,0 +1,13 @@
+{
+  "id": 8,
+  "contentType": "EMOTION",
+  "isSystem": false,
+  "createdAt": "2026-12-03",
+  "name": "Golden Gratitude",
+  "hexColor": "#F4D35E",
+  "iconUrl": "https://cdn.otodama.com/icons/gratitude.svg",
+  "description": "Quiet appreciation after finishing a long hike",
+  "energyLevel": 6,
+  "isPositive": true,
+  "userId": 2
+}

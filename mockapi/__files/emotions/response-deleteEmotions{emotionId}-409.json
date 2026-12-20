@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "emotionId": "Cannot delete emotion with ID 7 because it is currently referenced by existing songs, spots, or routes"
+  }
+}

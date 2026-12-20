@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/emotions",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.energyLevel < 1 || @.energyLevel > 10)]"
+      }
+    ]
+  },
+    "response": {
+      "status": 201,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "bodyFileName": "emotions/response-postEmotions-errorEnergyLevel-400.json"
+    }
+  }

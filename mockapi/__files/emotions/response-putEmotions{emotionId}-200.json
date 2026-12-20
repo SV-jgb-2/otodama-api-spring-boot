@@ -1,0 +1,13 @@
+{
+  "id": 8,
+  "contentType": "EMOTION",
+  "isSystem": false,
+  "createdAt": "2026-12-03",
+  "name": "Golden Sunset Gratitude",
+  "hexColor": "#E07A5F",
+  "iconUrl": "https://cdn.otodama.com/icons/sunset-gratitude.svg",
+  "description": "Warm gratitude while watching the sunset after a long hike",
+  "energyLevel": 7,
+  "isPositive": true,
+  "userId": 2
+}

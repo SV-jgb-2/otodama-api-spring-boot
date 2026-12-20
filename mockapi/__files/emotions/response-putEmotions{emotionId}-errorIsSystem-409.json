@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "isSystem": "Official system emotions (isSystem=true) cannot be modified"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/emotions"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "emotions/response-postEmotions-201.json"
+  }
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Calm",
+    "hexColor": "#6FA8DC",
+    "iconUrl": "https://cdn.otodama.com/icons/calm.svg",
+    "description": "Serene mental peace and unhurried rhythm",
+    "energyLevel": 2,
+    "isPositive": true,
+    "userId": null
+  },
+  {
+    "id": 2,
+    "contentType": "EMOTION",
+    "isSystem": true,
+    "createdAt": "2026-12-01",
+    "name": "Nostalgia",
+    "hexColor": "#9D85C4",
+    "iconUrl": "https://cdn.otodama.com/icons/nostalgia.svg",
+    "description": "Sweet memories and golden-hour longing",
+    "energyLevel": 3,
+    "isPositive": false,
+    "userId": null
+  },
+  {
+    "id": 7,
+    "contentType": "EMOTION",
+    "isSystem": false,
+    "createdAt": "2026-12-06",
+    "name": "Autumn Rain",
+    "hexColor": "#5CB8B2",
+    "iconUrl": null,
+    "description": "Peaceful feeling of walking through wet streets with lo-fi music",
+    "energyLevel": 3,
+    "isPositive": true,
+    "userId": 2
+  },
+  {
+    "id": 8,
+    "contentType": "EMOTION",
+    "isSystem": false,
+    "createdAt": "2026-12-07",
+    "name": "Peace",
+    "hexColor": "#88B09A",
+    "iconUrl": "https://cdn.otodama.com/icons/peace.svg",
+    "description": "Peaceful feeling after finishing a long day",
+    "energyLevel": 10,
+    "isPositive": true,
+    "userId": 2
+  },
+  {
+    "id": 9,
+    "contentType": "EMOTION",
+    "isSystem": false,
+    "createdAt": "2026-12-04",
+    "name": "Comfort",
+    "hexColor": "#C8A97E",
+    "iconUrl": "https://cdn.otodama.com/icons/comfort.svg",
+    "description": "Quiet appreciation when arriving home",
+    "energyLevel": 8,
+    "isPositive": true,
+    "userId": 2
+  }
+]

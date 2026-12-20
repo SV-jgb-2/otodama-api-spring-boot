@@ -3400,6 +3400,7 @@ components:
         description: "Quiet appreciation after finishing a long hike"
         energyLevel: 6
         isPositive: true
+        userId: 2
 
     ExamplePostEmotionInMinimal:
       summary: Create custom emotion with minimal fields
@@ -3412,6 +3413,7 @@ components:
         description: "Peaceful feeling of walking through wet streets with lo-fi music"
         energyLevel: 3
         isPositive: true
+        userId: 3
 
     ExamplePostEmotionOutFull:
       summary: Created emotion with all fields
@@ -3515,7 +3517,6 @@ components:
         errorMessage: "Validation Error"
         errors:
           name: "Field 'name' is required"
-          userId: "Field 'userId' is required"
 
     ExampleBadRequestEmotionsInvalidFormat:
       summary: Invalid formats or lengths

@@ -1,0 +1,13 @@
+{
+  "id": 4,
+  "contentType": "EMOTION",
+  "isSystem": true,
+  "createdAt": "2026-12-01",
+  "name": "Healing",
+  "hexColor": "#7BC47F",
+  "iconUrl": "https://cdn.otodama.com/icons/healing.svg",
+  "description": "Nature, relief, and deep breathing",
+  "energyLevel": 4,
+  "isPositive": true,
+  "userId": null
+}
