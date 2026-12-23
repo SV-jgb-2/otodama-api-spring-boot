@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "isPublic": "Cannot set song ID 1 to private while it is part of an active public Sound Route"
+  }
+}

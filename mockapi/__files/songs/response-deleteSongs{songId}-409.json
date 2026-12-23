@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "songId": "Cannot delete song with ID 2 because it still has attached community notes"
+  }
+}

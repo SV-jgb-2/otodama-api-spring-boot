@@ -1,0 +1,22 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "PUT",
+    "url": "/songs/1",
+    "bodyPatterns": [
+      {
+        "equalToJson": {
+          "isPublic": false
+        },
+        "ignoreExtraElements": true
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "songs/response-putSongs{songId}-errorConflict-409.json"
+  }
+}

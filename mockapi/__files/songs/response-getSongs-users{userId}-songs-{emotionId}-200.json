@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "contentType": "SONG",
+    "createdAt": "2026-12-03",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "emotion": {
+      "id": 4,
+      "name": "Healing",
+      "hexColor": "#7BC47F"
+    },
+    "spots": [
+      {
+        "id": 3,
+        "name": "Stone Bridge",
+        "city": "Zaragoza"
+      }
+    ],
+    "title": "Fan de ti",
+    "artistName": "Sidecars",
+    "personalizedName": "Walk along the Ebro",
+    "albumTitle": "Cremalleras",
+    "coverUrl": "https://cdn.otodama.com/covers/cremalleras.jpg",
+    "previewUrl": "https://cdns-preview-d.dzcdn.net/stream/sidecars-fan-de-ti.mp3",
+    "externalUrl": "https://www.deezer.com/track/13489021",
+    "durationSeconds": 232,
+    "reputationRating": 4.8,
+    "isPublic": true,
+    "releaseDate": "2010-08-24",
+    "userId": 2,
+    "emotionId": 4,
+    "spotId": 3
+  },
+  {
+    "id": 4,
+    "contentType": "SONG",
+    "createdAt": "2026-12-06",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "emotion": {
+      "id": 4,
+      "name": "Healing",
+      "hexColor": "#7BC47F"
+    },
+    "spots": [
+      {
+        "id": 4,
+        "name": "Wind Lookout",
+        "city": "Zaragoza"
+      }
+    ],
+    "title": "Nuvole Bianche",
+    "artistName": "Ludovico Einaudi",
+    "personalizedName": "Deep breath at sunset",
+    "albumTitle": "Una Mattina",
+    "coverUrl": "https://cdn.otodama.com/covers/una-mattina.jpg",
+    "previewUrl": "https://cdns-preview-d.dzcdn.net/stream/nuvole-bianche.mp3",
+    "externalUrl": "https://www.deezer.com/track/72014988",
+    "durationSeconds": 357,
+    "reputationRating": 4.9,
+    "isPublic": true,
+    "releaseDate": "2004-09-07",
+    "userId": 2,
+    "emotionId": 4,
+    "spotId": 4
+  }
+]

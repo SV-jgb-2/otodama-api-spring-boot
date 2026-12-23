@@ -1,0 +1,10 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Validation failed",
+  "errors": {
+    "coverUrl": "Field 'coverUrl' must be a valid URI",
+    "externalUrl": "Field 'externalUrl' must be a valid URI",
+    "durationSeconds": "Field 'durationSeconds' must be greater than or equal to 0",
+    "reputationRating": "Field 'reputationRating' must be between 1.0 and 5.0"
+  }
+}

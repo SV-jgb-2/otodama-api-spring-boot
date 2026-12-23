@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "PUT",
+    "url": "/songs/3",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.reputationRating < 1 || @.reputationRating > 5)]"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "songs/response-putSongs{songId}-errorInvalid-400.json"
+  }
+}

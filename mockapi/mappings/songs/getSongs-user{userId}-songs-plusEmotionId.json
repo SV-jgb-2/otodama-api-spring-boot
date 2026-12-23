@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/users/2/songs",
+    "queryParameters": {
+      "emotionId": {
+        "equalTo": "4"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "songs/response-getSongs-users{userId}-songs-{emotionId}-200.json"
+  }
+}

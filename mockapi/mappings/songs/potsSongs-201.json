@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/songs"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "songs/response-postSongs-201.json"
+  }
+}

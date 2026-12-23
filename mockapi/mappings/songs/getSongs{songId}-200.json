@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/songs/4"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "songs/response-getSongs{songId}-200.json"
+  }
+}
