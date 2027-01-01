@@ -1,0 +1,19 @@
+{
+  "id": 3,
+  "contentType": "SPOT",
+  "createdAt": "2026-12-03",
+  "user": {
+    "id": 2,
+    "userName": "Berto",
+    "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+  },
+  "name": "Stone Bridge",
+  "city": "Zaragoza",
+  "latitude": 41.65847,
+  "longitude": -0.87564,
+  "imageUrl": null,
+  "radiusMeters": 50,
+  "acousticQuality": null,
+  "isIndoor": false,
+  "userId": 2
+}

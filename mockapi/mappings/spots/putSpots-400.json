@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "PUT",
+    "url": "/spots/4",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(!@.name || @.name =~ /^.{0,2}$/ || !@.city || @.city == '' || @.latitude == null ||@.longitude == null || !@.userId || @.userId <= 0 || @.acousticQuality <= 0 || @.radiusMeters < 10)]"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "spots/response-putSpots{spotId}-errorInvalid-400.json"
+  }
+}

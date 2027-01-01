@@ -1,0 +1,11 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Validation Error",
+  "errors": {
+    "name": "Field 'name' is required",
+    "city": "Field 'city' is required",
+    "latitude": "Field 'latitude' is required",
+    "longitude": "Field 'longitude' is required",
+    "userId": "Field 'userId' is required"
+  }
+}

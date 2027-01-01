@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/users/2/spots",
+    "queryParameters": {
+      "isIndoor": {
+        "equalTo": "invalid"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "spots/response-getSpot-users{userId}-spots-{isIndoor}-400.json"
+  }
+}

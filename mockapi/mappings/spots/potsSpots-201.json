@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/spots"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "spots/response-postSpots-201.json"
+  }
+}

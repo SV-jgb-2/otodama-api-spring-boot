@@ -1,7 +1,7 @@
 {
   "priority": 1,
   "request": {
-    "method": "DELETE",
+    "method": "*",
     "urlPattern": "^/(users|emotions|songs|spots|podcasts|notes|routes)/2$"
   },
   "response": {

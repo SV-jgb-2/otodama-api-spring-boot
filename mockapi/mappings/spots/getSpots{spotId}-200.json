@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/spots/4"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "spots/response-getSpot{spotId}-200.json"
+  }
+}

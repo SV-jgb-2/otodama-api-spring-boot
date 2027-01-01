@@ -1,0 +1,135 @@
+[
+  {
+    "id": 1,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-01",
+    "user": {
+      "id": 3,
+      "userName": "Hana",
+      "avatarUrl": null
+    },
+    "name": "Water Park",
+    "city": "Zaragoza",
+    "latitude": 41.66963,
+    "longitude": -0.90967,
+    "imageUrl": "https://cdn.otodama.com/spots/water-park.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.9,
+    "isIndoor": false,
+    "userId": 3
+  },
+  {
+    "id": 2,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-02",
+    "user": {
+      "id": 1,
+      "userName": "Santiago",
+      "avatarUrl": "https://cdn.otodama.com/avatars/santi.jpg"
+    },
+    "name": "El Pilar Square",
+    "city": "Zaragoza",
+    "latitude": 41.65629,
+    "longitude": -0.87854,
+    "imageUrl": "https://cdn.otodama.com/spots/el-pilar-square.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.3,
+    "isIndoor": false,
+    "userId": 1
+  },
+  {
+    "id": 3,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-03",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "name": "Stone Bridge",
+    "city": "Zaragoza",
+    "latitude": 41.65847,
+    "longitude": -0.87564,
+    "imageUrl": "https://cdn.otodama.com/spots/stone-bridge.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.5,
+    "isIndoor": false,
+    "userId": 2
+  },
+  {
+    "id": 5,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-05",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "name": "Ermita de Vila-real",
+    "city": "Castellón",
+    "latitude": 39.95651,
+    "longitude": -0.10796,
+    "imageUrl": "https://cdn.otodama.com/spots/ermita-vilareal.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.8,
+    "isIndoor": true,
+    "userId": 2
+  },
+  {
+    "id": 7,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-06",
+    "user": {
+      "id": 1,
+      "userName": "Santiago",
+      "avatarUrl": "https://cdn.otodama.com/avatars/santi.jpg"
+    },
+    "name": "Templo de Debod",
+    "city": "Madrid",
+    "latitude": 40.42402,
+    "longitude": -3.71777,
+    "imageUrl": "https://cdn.otodama.com/spots/templo-de-debod.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.6,
+    "isIndoor": false,
+    "userId": 1
+  },
+  {
+    "id": 8,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-07",
+    "user": {
+      "id": 3,
+      "userName": "Hana",
+      "avatarUrl": null
+    },
+    "name": "Philosopher's Path",
+    "city": "Kyoto",
+    "latitude": 35.02689,
+    "longitude": 135.79557,
+    "imageUrl": "https://cdn.otodama.com/spots/philosophers-path.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 5,
+    "isIndoor": false,
+    "userId": 3
+  },
+  {
+    "id": 9,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-08",
+    "user": {
+      "id": 4,
+      "userName": "Aoi",
+      "avatarUrl": "https://cdn.otodama.com/avatars/aoi.jpg"
+    },
+    "name": "Bunkers del Carmel",
+    "city": "Barcelona",
+    "latitude": 41.41934,
+    "longitude": 2.16176,
+    "imageUrl": null,
+    "radiusMeters": 50,
+    "acousticQuality": 4.7,
+    "isIndoor": false,
+    "userId": 4
+  }
+]

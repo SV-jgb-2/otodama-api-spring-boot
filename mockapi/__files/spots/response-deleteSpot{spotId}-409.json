@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "spotId": "Cannot delete spot with ID 4 because it still has associated songs, podcasts, or notes"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Validation failed",
+  "errors": {
+    "name": "Field 'name' must be between 3 and 100 characters",
+    "city": "Field 'city' must be at most 100 characters long",
+    "imageUrl": "Field 'imageUrl' must be a valid URI",
+    "acousticQuality": "Field 'acousticQuality' must be a float greater than zero"
+  }
+}

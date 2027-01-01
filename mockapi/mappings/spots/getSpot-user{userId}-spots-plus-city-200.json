@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/users/2/spots",
+    "queryParameters": {
+      "city": {
+        "equalTo": "Zaragoza"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "spots/response-getSpot-users{userId}-spots-{city}-200.json"
+  }
+}

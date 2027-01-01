@@ -1,0 +1,7 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Bad Request",
+  "errors": {
+    "isIndoor": "Parameter 'isIndoor' must be a valid boolean (true or false)"
+  }
+}

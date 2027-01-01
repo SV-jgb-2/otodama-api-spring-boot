@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "name": "An Spot with the name 'Bunkers del Carmel' already exists"
+  }
+}

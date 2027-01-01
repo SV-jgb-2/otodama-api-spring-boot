@@ -1,0 +1,19 @@
+{
+  "id": 4,
+  "contentType": "SPOT",
+  "createdAt": "2026-12-04",
+  "user": {
+    "id": 2,
+    "userName": "Berto",
+    "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+  },
+  "name": "Wind Lookout",
+  "city": "Zaragoza",
+  "latitude": 41.65606,
+  "longitude": -0.87734,
+  "imageUrl": "https://cdn.otodama.com/spots/wind-lookout.png",
+  "radiusMeters": 50,
+  "acousticQuality": 5,
+  "isIndoor": false,
+  "userId": 2
+}
