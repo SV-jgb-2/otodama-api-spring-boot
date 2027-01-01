@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/podcasts"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "podcasts/response-postPodcasts-201.json"
+  }
+}

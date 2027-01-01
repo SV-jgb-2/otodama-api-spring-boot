@@ -1,55 +1,78 @@
 [
   {
-    "id": 1,
-    "contentType": "PODCAST",
+    "id": 3,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-03",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "name": "Stone Bridge",
+    "city": "Zaragoza",
+    "latitude": 41.65847,
+    "longitude": -0.87564,
+    "imageUrl": "https://cdn.otodama.com/spots/stone-bridge.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.5,
+    "isIndoor": false,
+    "userId": 2
+  },
+  {
+    "id": 4,
+    "contentType": "SPOT",
     "createdAt": "2026-12-04",
     "user": {
       "id": 2,
       "userName": "Berto",
       "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
     },
-    "emotion": {
-      "id": 4,
-      "name": "Healing",
-      "hexColor": "#7BC47F"
-    },
-    "spot": {
-      "id": 4,
-      "name": "Wind Lookout",
-      "city": "Zaragoza"
-    },
-    "title": "Sunset thoughts by the Ebro",
-    "audioUrl": "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a",
-    "coverUrl": "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg",
-    "fileSizeMb": 2.9,
-    "durationSeconds": 185,
-    "isPublic": true,
-    "userId": 2,
-    "emotionId": 4,
-    "spotId": 4
+    "name": "Wind Lookout",
+    "city": "Zaragoza",
+    "latitude": 41.65606,
+    "longitude": -0.87734,
+    "imageUrl": "https://cdn.otodama.com/spots/wind-lookout.png",
+    "radiusMeters": 50,
+    "acousticQuality": 5,
+    "isIndoor": false,
+    "userId": 2
   },
   {
-    "id": 4,
-    "contentType": "PODCAST",
-    "createdAt": "2026-12-07",
+    "id": 5,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-05",
     "user": {
       "id": 2,
       "userName": "Berto",
       "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
     },
-    "emotion": {
-      "id": 9,
-      "name": "Comfort",
-      "hexColor": "#C8A97E"
-    },
-    "spot": null,
-    "title": "Late night voice diary",
-    "audioUrl": "https://cdn.otodama.com/podcasts/late-night-diary.m4a",
-    "coverUrl": null,
-    "fileSizeMb": 1.8,
-    "durationSeconds": 112,
-    "isPublic": false,
-    "userId": 2,
-    "emotionId": 9,
-    "spotId": null
+    "name": "Ermita de Vila-real",
+    "city": "Castellón",
+    "latitude": 39.95651,
+    "longitude": -0.10796,
+    "imageUrl": "https://cdn.otodama.com/spots/ermita-vilareal.jpg",
+    "radiusMeters": 50,
+    "acousticQuality": 4.8,
+    "isIndoor": true,
+    "userId": 2
   },
+  {
+    "id": 6,
+    "contentType": "SPOT",
+    "createdAt": "2026-12-06",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "name": "Banquito de Alcossebre",
+    "city": "Castellón",
+    "latitude": 40.24492,
+    "longitude": 0.27824,
+    "imageUrl": null,
+    "radiusMeters": 50,
+    "acousticQuality": 4.7,
+    "isIndoor": false,
+    "userId": 2
+  }
+]

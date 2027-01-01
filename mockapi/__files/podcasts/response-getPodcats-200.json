@@ -1,0 +1,89 @@
+[
+  {
+    "id": 1,
+    "contentType": "PODCAST",
+    "createdAt": "2026-12-04",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "emotion": {
+      "id": 4,
+      "name": "Healing",
+      "hexColor": "#7BC47F"
+    },
+    "spot": {
+      "id": 4,
+      "name": "Wind Lookout",
+      "city": "Zaragoza"
+    },
+    "title": "Sunset thoughts by the Ebro",
+    "audioUrl": "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a",
+    "coverUrl": "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg",
+    "fileSizeMb": 2.9,
+    "durationSeconds": 185,
+    "isPublic": true,
+    "userId": 2,
+    "emotionId": 4,
+    "spotId": 4
+  },
+  {
+    "id": 2,
+    "contentType": "PODCAST",
+    "createdAt": "2026-12-06",
+    "user": {
+      "id": 1,
+      "userName": "Santiago",
+      "avatarUrl": "https://cdn.otodama.com/avatars/santi.jpg"
+    },
+    "emotion": {
+      "id": 2,
+      "name": "Nostalgia",
+      "hexColor": "#9D85C4"
+    },
+    "spot": {
+      "id": 2,
+      "name": "El Pilar Square",
+      "city": "Zaragoza"
+    },
+    "title": "A normal day in Zaragoza",
+    "audioUrl": "https://cdn.otodama.com/podcasts/a-normal-day.mp3",
+    "coverUrl": null,
+    "fileSizeMb": 2.2,
+    "durationSeconds": 140,
+    "isPublic": true,
+    "userId": 1,
+    "emotionId": 2,
+    "spotId": 2
+  },
+  {
+    "id": 3,
+    "contentType": "PODCAST",
+    "createdAt": "2026-12-08",
+    "user": {
+      "id": 3,
+      "userName": "Hana",
+      "avatarUrl": null
+    },
+    "emotion": {
+      "id": 1,
+      "name": "Calm",
+      "hexColor": "#6FA8DC"
+    },
+    "spot": {
+      "id": 8,
+      "name": "Philosopher's Path",
+      "city": "Kyoto"
+    },
+    "title": "Rain sounds along the canal",
+    "audioUrl": "https://cdn.otodama.com/podcasts/rain-canal-kyoto.m4a",
+    "coverUrl": "https://cdn.otodama.com/podcasts/covers/kyoto-rain.jpg",
+    "fileSizeMb": 4.3,
+    "durationSeconds": 275,
+    "isPublic": true,
+    "userId": 3,
+    "emotionId": 1,
+    "spotId": 8
+  }
+]

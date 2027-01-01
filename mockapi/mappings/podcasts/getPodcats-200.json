@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/podcasts"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "podcasts/response-getPodcats-200.json"
+  }
+}

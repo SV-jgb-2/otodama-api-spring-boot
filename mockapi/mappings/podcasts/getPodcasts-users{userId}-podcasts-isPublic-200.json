@@ -1,0 +1,19 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/users/2/podcasts",
+    "queryParameters": {
+      "isPublic": {
+        "equalTo": "true"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "podcasts/response-getPodcasts-users{userId}-podcasts-isPublic-200.json"
+  }
+}

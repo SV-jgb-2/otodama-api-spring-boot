@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "contentType": "PODCAST",
+    "createdAt": "2026-12-04",
+    "user": {
+      "id": 2,
+      "userName": "Berto",
+      "avatarUrl": "https://cdn.otodama.com/avatars/berto.jpg"
+    },
+    "emotion": {
+      "id": 4,
+      "name": "Healing",
+      "hexColor": "#7BC47F"
+    },
+    "spot": {
+      "id": 4,
+      "name": "Wind Lookout",
+      "city": "Zaragoza"
+    },
+    "title": "Sunset thoughts by the Ebro",
+    "audioUrl": "https://cdn.otodama.com/podcasts/sunset-thoughts-ebro.m4a",
+    "coverUrl": "https://cdn.otodama.com/podcasts/covers/ebro-sunset.jpg",
+    "fileSizeMb": 2.9,
+    "durationSeconds": 185,
+    "isPublic": true,
+    "userId": 2,
+    "emotionId": 4,
+    "spotId": 4
+  }
+]

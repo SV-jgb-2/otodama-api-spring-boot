@@ -1,0 +1,7 @@
+{
+  "errorCode": 409,
+  "errorMessage": "Conflict",
+  "errors": {
+    "podcastId": "Cannot delete podcast with ID 1 because it belongs to an active Sound Route. Remove it from the route first"
+  }
+}

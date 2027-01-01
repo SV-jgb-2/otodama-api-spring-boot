@@ -1,0 +1,9 @@
+{
+  "errorCode": 400,
+  "errorMessage": "Validation Error",
+  "errors": {
+    "title": "Field 'title' is required",
+    "audioUrl": "Field 'audioUrl' is required",
+    "userId": "Field 'userId' is required"
+  }
+}
